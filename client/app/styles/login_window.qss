@@ -1,0 +1,47 @@
+*{font-size:16px;border-style:solid;border-width:1px;}
+
+
+LoginWindow{
+    min-width: 420px;
+    max-width: 680px;
+    max-height: 400px;
+}
+QDialog{
+    min-width: 420px;
+    max-width: 680px;
+    max-height: 400px;
+}
+
+#greeting {
+    margin-bottom: 30px;
+    font-size: 24px;
+}
+#enter {
+    margin-bottom: 12px;
+}
+
+Input{
+    margin-left: 8px;
+    border-radius: 5%;
+    padding: 2px;
+}
+
+Button{
+    height: 40px;
+    width: 340px;
+}
+Button#login {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 700;
+}
+Button#no-login {
+    margin-top: 5px;
+    font-size: 19px;
+    font-weight: 500;
+}
+Button#server-link{
+    height: 18px;
+    font-size: 12px;
+    border: 1px solid transparent;
+}

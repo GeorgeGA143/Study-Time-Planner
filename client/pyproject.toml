@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Study-Time-Planner"
+version = "0.1.0"
+description = "Desktop app for managing study schedules"
+requires-python = ">=3.11"
+dependencies = [
+    "PyQt6>=6.5",
+    "requests>=2.28",
+    "platformdirs>=4.0",
+    "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+build = ["pyinstaller>=6.0"]
+
+[project.gui-scripts]
+study-time-planner = "main:main"
+
+[tool.setuptools]
+include-package-data = false
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = ["tests", "tests.*", "app.styles", "app.assets.themes"]
+
+[tool.setuptools.package-data]
+app = [
+    "styles/*.qss",
+    "assets/themes/**/*",
+]
+"app.database" = ["sql.schema"]

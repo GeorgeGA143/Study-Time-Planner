@@ -1,0 +1,29 @@
+{
+  "schedule_id": "*my*",
+  "version": 0,
+  "name": "Мои",
+  "groups": [
+    {
+      "id": "local-group:534b1fb9-83a4-46d0-aeb5-c88fb6693408",
+      "name": "Курсы",
+      "has_week_parity": false,
+      "version": 0,
+      "days": {
+        "monday": [
+          {
+            "id": "local-lesson:bf866fe1-19d0-4daa-986b-e911cb7f8697",
+            "subject": "Рисование",
+            "classroom": "ул. Омуркулова 77",
+            "from_time": "16:00",
+            "to_time": "18:00",
+            "teacher": "Урматкулова Асель Бекзатовна",
+            "week_parity": "all",
+            "version": 0,
+            "marked": true
+          }
+        ]
+      }
+    }
+  ],
+  "mark_week": "2026-W50"
+}

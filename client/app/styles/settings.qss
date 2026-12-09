@@ -1,0 +1,32 @@
+*{font-size:16px;border-style:solid;border-width:1px;}
+QCheckBox#theme-delete{margin-left:5px;}
+#logout-ensure{margin-bottom:30px;}
+Button#logout{margin-top:15px;padding:3px 0px 3px 0px;}
+Label{font-size:18px;margin-bottom:16px;}
+Button#submit{margin-top:48px;font-weight:700;padding:3px 0px 3px 0px;}
+Label#username-status{font-size:14px;}
+QGroupBox{max-height:150px;}
+QGroupBox#auth{max-height:218px;}
+Button{border-style:solid;border-width:1px;border-radius:3px;}
+Button#username-send{padding:1px 3px 1px 3px;}
+Button#theme-add{font-size:14px;padding:5px;}
+QComboBox{padding-left:5px;}
+QComboBox#theme{padding-left:10px;border-width:1px;border-style: solid;}
+QComboBox#theme:on{border-width:1px;border-style:solid;}
+QComboBox#theme::drop-down{width:0px;}
+QComboBox#theme QAbstractItemView{padding:0px;outline:0px;}
+QComboBox#theme QAbstractItemView::item{padding-left:10px;}
+QComboBox#theme QAbstractItemView::item:hover,QComboBox#theme QAbstractItemView::item:selected{padding-left:10px;}
+CheckBox#sunday,CheckBox#saturday{background-color:transparent;}
+CheckBox::indicator{border-style:solid;border-width:1px;}
+CheckBox{image:none;}CheckBox::indicator{image:none;}
+CheckBox::indicator:checked{image:none;}
+CheckBox:checked{background-color:transparent;}
+CheckBox:unchecked{background-color:transparent;}
+CheckBox#sunday:hover{background-color:transparent;}
+CheckBox#sunday:checked:hover{background-color:transparent;}
+CheckBox#sunday:unchecked:hover{background-color:transparent;}
+CheckBox#saturday:hover{background-color:transparent;}
+CheckBox#saturday:checked:hover{background-color:transparent;}
+CheckBox#saturday:unchecked:hover{background-color:transparent;}
+ThemePicker{border-style:solid;border-width:1px;padding-right:4px;}

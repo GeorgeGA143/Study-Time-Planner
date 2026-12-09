@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+pyjwt
+tzdata
+PyQt6
+requests
+platformdirs

@@ -1,0 +1,114 @@
+Label,Input,BookmarkInput,QListWidget,QTabBar::tab{
+    border-color: transparent;
+}
+Button,QToolButton{
+    border-color: #555555;
+}
+Button:pressed,QToolButton:pressed{
+    background-color: rgba(100, 100, 100, 80);
+}
+Button#big-add {
+    border-color: #00e000;
+    background-color: rgba(0, 250, 0, 90);
+    color: #00e000;
+}
+Button#lesson-delete {
+    background-color: #ff0000;
+}
+BookmarkInput#classroom {
+    background-color: #fe7200
+}
+Button#add{
+    color: #00ff00;
+    border-color: #555555;
+}
+Button#rename{
+    color: #0000ff;
+    border-color: #555555;
+}
+Button#delete{
+    color: #ff0000;
+}
+QComboBox#parity{
+    border-color: #555555;
+    background-color: transparent;
+}
+LessonWidget{
+    border-color: #aaaaaa;
+}
+Mark{
+    qproperty-unmarkedColor: #ff0000;
+    qproperty-markedColor: #00ff00;
+    qproperty-pendingColor: #bebee8;
+}
+QTabBar::tab{
+    border-color: #444444;
+}
+QTabBar::tab:selected{
+    border-color: #444444;
+    background-color: rgba(100, 100, 100, 100);
+}
+Frame#topper{
+    border-color: #444444;
+}
+QListWidget#groups{
+    border-color: rgba(0, 0, 0, 0);
+}
+Label#username-status{
+    color: #ff0000;
+}
+QComboBox#theme{
+    border-color: rgba(0, 0, 0, 0);
+}
+CheckBox#sunday,CheckBox#sunday::indicator{
+    border-color: #555555;
+}
+CheckBox#saturday,CheckBox#saturday::indicator{
+    border-color: #555555;
+}
+Button#theme{
+    qproperty-iconColorChecked: #34495e;
+    qproperty-iconColor: #f39c12;
+}
+Label[warn="yes"]{
+    color: #ff0000;
+}
+Label#header{
+    border-color: #555555;
+}
+Input[right="no"]{
+    border-color: #dc0000;
+}
+Input#username:focus{
+    border-color: #e1e1e1;
+}
+Input#password:focus{
+    border-color: #e1e1e1;
+}
+Button#server-link{
+    background-color: transparent;
+}
+SettingsMenu QGroupBox{
+    border-color: #555555;
+}
+UserCard{
+    border-color: rgba(85, 85, 85, 85);
+}
+QMessageBox QAbstractButton{
+    border-color: #555555;
+}
+CheckBox#saturday,CheckBox#sunday{
+    border-color: transparent;
+}
+QMessageBox QLabel{
+    border-color: transparent;
+}
+UsersControl QScrollArea, #lessons{
+    border-color: #555555;
+}
+GroupPicker{
+    border-color: #ff0000;
+}
+QMenu#group-pick{
+    border-color: #00ff00;
+}
