@@ -16,7 +16,7 @@ Button#lesson-delete {
     background-color: #ff0000;
 }
 BookmarkInput#classroom {
-    background-color: #fe7200
+    background-color: #fe7200;
 }
 Button#add{
     color: #00ff00;
@@ -51,19 +51,16 @@ QTabBar::tab:selected{
 Frame#topper{
     border-color: #444444;
 }
-QListWidget#groups{
-    border-color: rgba(0, 0, 0, 0);
-}
 Label#username-status{
     color: #ff0000;
 }
 QComboBox#theme{
-    border-color: rgba(0, 0, 0, 0);
-}
-CheckBox#sunday,CheckBox#sunday::indicator{
     border-color: #555555;
 }
-CheckBox#saturday,CheckBox#saturday::indicator{
+CheckBox{
+    border-color: transparent;
+}
+CheckBox::indicator{
     border-color: #555555;
 }
 Button#theme{
@@ -88,7 +85,7 @@ Input#password:focus{
 Button#server-link{
     background-color: transparent;
 }
-SettingsMenu QGroupBox{
+SettingsMenu QGroupBox, ConflictDialog QGroupBox{
     border-color: #555555;
 }
 UserCard{
@@ -96,9 +93,6 @@ UserCard{
 }
 QMessageBox QAbstractButton{
     border-color: #555555;
-}
-CheckBox#saturday,CheckBox#sunday{
-    border-color: transparent;
 }
 QMessageBox QLabel{
     border-color: transparent;
@@ -109,6 +103,44 @@ UsersControl QScrollArea, #lessons{
 GroupPicker{
     border-color: #555555;
 }
-QMenu#group-pick{
+QMenu#theme-picker, QMenu#group-picker, QMenu#group{
     border-color: #555555;
+}
+QMenu#group-picker::item, QMenu#group::item{
+    border-color: transparent;
+    background-color: transparent;
+}
+QMenu#group-picker::item:selected, QMenu#group::item:selected{
+    background-color: rgba(100, 100, 100, 100);
+}
+CheckBox#theme-delete:hover{
+    background-color: rgba(100, 100, 100, 80);
+}
+UserCard QComboBox{
+    border-color: #555555;
+}
+QComboBox QAbstractItemView{
+    border-color: #555555;
+}
+QComboBox QAbstractItemView::item:hover,
+QComboBox QAbstractItemView::item:selected{
+    background-color: rgba(100, 100, 100, 100);
+}
+QScrollBar{
+    background-color: transparent;
+    border-color: transparent;
+}
+QScrollBar::handle{
+    background-color: rgba(128, 128, 128, 120);
+    border-color: transparent;
+}
+QScrollBar::handle:hover{
+    background-color: rgba(128, 128, 128, 180);
+}
+QScrollBar::handle:pressed{
+    background-color: rgba(128, 128, 128, 220);
+}
+QAbstractScrollArea::corner{
+    background-color: transparent;
+    border-color: transparent;
 }

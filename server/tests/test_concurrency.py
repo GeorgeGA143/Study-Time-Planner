@@ -179,3 +179,56 @@ async def test_delete_vs_edit_conflicts_are_rejected(client, owner_h):
     )
     assert r_resurrect.status_code == 409
     assert r_resurrect.json()["deleted"] is True
+
+
+async def test_duplicate_group_name_rejected_and_version_conflict_takes_precedence(
+    client, owner_h
+):
+    admin_a = await make_user(client, owner_h, "admin_a", "admin")
+    admin_b = await make_user(client, owner_h, "admin_b", "admin")
+    sid = (await client.post("/schedules?name=Fall", headers=owner_h)).json()["schedule_id"]
+
+    g1 = {"id": "g1", "name": "ИВТ-1", "days": {}}
+    r1 = await client.put(
+        f"/schedules/{sid}/groups/g1",
+        headers={**admin_a, "X-Expected-Version": "0"},
+        json=g1,
+    )
+    assert r1.status_code == 200
+
+    # Admin B tries to create another group with the same name (case/whitespace insensitive)
+    g2_dup = {"id": "g2", "name": "  ивт-1 ", "days": {}}
+    r_dup = await client.put(
+        f"/schedules/{sid}/groups/g2",
+        headers={**admin_b, "X-Expected-Version": "0"},
+        json=g2_dup,
+    )
+    assert r_dup.status_code == 409
+    assert r_dup.json()["duplicate_name"] is True
+    assert r_dup.json()["existing_group_id"] == "g1"
+
+    # Admin A renames g1 -> "ИВТ-2", then creates g2 -> "ИВТ-1"
+    r1_rename = await client.put(
+        f"/schedules/{sid}/groups/g1",
+        headers={**admin_a, "X-Expected-Version": "1"},
+        json={"id": "g1", "name": "ИВТ-2", "days": {}},
+    )
+    assert r1_rename.status_code == 200
+    r2_ok = await client.put(
+        f"/schedules/{sid}/groups/g2",
+        headers={**admin_a, "X-Expected-Version": "0"},
+        json={"id": "g2", "name": "ИВТ-1", "days": {}},
+    )
+    assert r2_ok.status_code == 200
+
+    # Admin B (stale on g1 v1 with old name "ИВТ-1") must receive a version conflict
+    # with current_group (so 3-way merge can run), NOT a duplicate_name error.
+    r_stale = await client.put(
+        f"/schedules/{sid}/groups/g1",
+        headers={**admin_b, "X-Expected-Version": "1"},
+        json={"id": "g1", "name": "ИВТ-1", "days": {}},
+    )
+    assert r_stale.status_code == 409
+    body = r_stale.json()
+    assert body.get("duplicate_name") is None
+    assert body["current_group"]["name"] == "ИВТ-2"

@@ -22,9 +22,8 @@ from app.database.service import ScheduleService, current_mark_week
 from app.database.sync import (
     SyncConflict,
     apply_local_schedule_json,
-    apply_schedule_json,
-    merge_server_group_json,
     reconcile_remote_schedules,
+    sync_schedule_snapshot,
 )
 from app.network.workers import NetworkWorker, worker_manager
 from app.utility.other import parse_error
@@ -439,39 +438,8 @@ class DataLoader(QObject):
         server_returned_local_id = len(server_schedules) != len(schedules)
         conflicts: list[SyncConflict] = []
         for schedule in server_schedules:
-            sid = str(schedule["schedule_id"])
-            dirty_group_rows = self._db.execute(
-                """SELECT DISTINCT g.id
-                   FROM groups g
-                   LEFT JOIN lessons l ON l.group_id=g.id
-                   WHERE g.schedule_id=? AND (g.dirty=1 OR l.dirty=1)""",
-                (sid,),
-            ).fetchall()
-            dirty_group_ids = {str(row[0]) for row in dirty_group_rows}
-            if dirty_group_ids and isinstance(schedule.get("groups"), list):
-                clean_groups = []
-                dirty_payloads = []
-                for group_item in schedule["groups"]:
-                    if (
-                        isinstance(group_item, dict)
-                        and str(group_item.get("id")) in dirty_group_ids
-                    ):
-                        dirty_payloads.append(group_item)
-                    else:
-                        clean_groups.append(group_item)
-                clean_schedule = {**schedule, "groups": clean_groups}
-                result = apply_schedule_json(
-                    self._db, clean_schedule, full_snapshot=False
-                )
-                conflicts.extend(result.conflicts)
-                for group_item in dirty_payloads:
-                    merged = merge_server_group_json(self._db, sid, group_item)
-                    conflicts.extend(merged.conflicts)
-            else:
-                result = apply_schedule_json(
-                    self._db, schedule, full_snapshot=True
-                )
-                conflicts.extend(result.conflicts)
+            result = sync_schedule_snapshot(self._db, schedule)
+            conflicts.extend(result.conflicts)
         schedule_ids = [str(schedule["schedule_id"]) for schedule in server_schedules]
         if full_collection and not server_returned_local_id:
             conflicts.extend(

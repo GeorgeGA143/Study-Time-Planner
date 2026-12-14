@@ -210,6 +210,23 @@ async def save_group(
                         },
                     )
 
+        normalized_name = group.name.strip().casefold()
+        if normalized_name:
+            for other_id, other_name in raw.get("group_ids", {}).items():
+                if (
+                    other_id != group.id
+                    and isinstance(other_name, str)
+                    and other_name.strip().casefold() == normalized_name
+                ):
+                    raise ConflictError(
+                        "Group with this name already exists",
+                        payload={
+                            "duplicate_name": True,
+                            "existing_group_id": other_id,
+                            "current_name": other_name,
+                        },
+                    )
+
         next_version = int(raw.get("version", 0)) + 1
         group.version = next_version
         if existing_raw is None or existing_raw.get("name") != group.name:

@@ -14,8 +14,15 @@ from app.core.constants import ALWAYS_EDITABLE, AUTH_LEVEL, HTTP
 from app.core.settings import settings
 from app.database.dataclasses import ServerRoles, User
 from app.database.service import ScheduleService
-from app.database.sync import apply_schedule_json, merge_server_group_json
+from app.database.sync import (
+    SyncConflict,
+    apply_schedule_json,
+    merge_server_group_json,
+    sync_schedule_snapshot,
+)
+from app.network.data_loader import DataLoader
 from app.network.workers import NetworkWorker, WorkerManager
+from app.ui.widgets.ConflictDialog import ConflictDialog
 from app.ui.windows.MainWindow import MainWindow
 from app.ui.windows.OwnerWindow import OwnerWindow
 
@@ -62,6 +69,10 @@ def _base_schedule() -> dict:
 
 
 class ConcurrentAdminMergeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.app = QApplication.instance() or QApplication([])
+
     def setUp(self) -> None:
         self.conn = sqlite3.connect(":memory:")
         self.conn.row_factory = sqlite3.Row
@@ -283,6 +294,306 @@ class ConcurrentAdminMergeTests(unittest.TestCase):
         self.assertEqual(self.service.groups.get("group-1").version, 0)
         self.assertTrue(self.service.groups.get("group-1").dirty)
         self.assertEqual(self.service.lessons.get("lesson-1").subject, "Новая пара")
+
+    def test_refresh_with_dirty_group_prunes_clean_deletions_and_detects_deleted_dirty_group(self) -> None:
+        # Add group-2 (clean) and group-3 (clean) via initial snapshot
+        initial = _base_schedule()
+        initial["groups"].extend([
+            {
+                "id": "group-2",
+                "name": "ИВТ-22",
+                "has_week_parity": False,
+                "version": 1,
+                "name_version": 1,
+                "days": {
+                    "monday": [
+                        {
+                            "id": "lesson-3",
+                            "subject": "История",
+                            "from_time": "09:00",
+                            "to_time": "10:30",
+                            "week_parity": "all",
+                            "version": 1,
+                        },
+                        {
+                            "id": "lesson-4",
+                            "subject": "Химия",
+                            "from_time": "10:45",
+                            "to_time": "12:15",
+                            "week_parity": "all",
+                            "version": 1,
+                        },
+                    ]
+                },
+            },
+            {
+                "id": "group-3",
+                "name": "ИВТ-23",
+                "has_week_parity": False,
+                "version": 1,
+                "name_version": 1,
+                "days": {},
+            },
+        ])
+        apply_schedule_json(self.conn, initial)
+        self.conn.commit()
+
+        # Admin B edits group-1 locally; group-2 and group-3 stay clean
+        self.service.update_lesson_field("lesson-1", "subject", "Линал")
+
+        # Server snapshot: lesson-4 deleted in group-2, group-3 deleted completely
+        server_v2 = {
+            "schedule_id": "sched-1",
+            "name": "Осень",
+            "version": 2,
+            "groups": [
+                initial["groups"][0],
+                {
+                    "id": "group-2",
+                    "name": "ИВТ-22",
+                    "has_week_parity": False,
+                    "version": 2,
+                    "name_version": 1,
+                    "days": {
+                        "monday": [
+                            {
+                                "id": "lesson-3",
+                                "subject": "История",
+                                "from_time": "09:00",
+                                "to_time": "10:30",
+                                "week_parity": "all",
+                                "version": 1,
+                            }
+                        ]
+                    },
+                },
+            ],
+        }
+        loader = DataLoader(conn=self.conn)
+        res = sync_schedule_snapshot(self.conn, server_v2)
+        self.conn.commit()
+        loader.deleteLater()
+
+        self.assertEqual(res.conflicts, [])
+        self.assertEqual(self.service.lessons.get("lesson-1").subject, "Линал")
+        self.assertTrue(self.service.lessons.get("lesson-1").dirty)
+        self.assertTrue(self.service.lessons.get("lesson-4").deleted)
+        self.assertTrue(self.service.groups.get("group-3").deleted)
+
+        # Now server ALSO deletes group-1 while Admin B has local edits in it
+        server_v3 = {
+            "schedule_id": "sched-1",
+            "name": "Осень",
+            "version": 3,
+            "groups": [server_v2["groups"][1]],
+        }
+        res_del = sync_schedule_snapshot(self.conn, server_v3)
+        self.conn.commit()
+        self.assertEqual(len(res_del.conflicts), 1)
+        conflict = res_del.conflicts[0]
+        self.assertEqual(conflict.entity_type, "group")
+        self.assertEqual(conflict.entity_id, "group-1")
+        self.assertEqual(conflict.kind, "edit_vs_delete")
+        self.assertEqual(self.service.groups.get("group-1").version, 0)
+
+        # Choosing "server" removes the deleted group cleanly
+        has_unsynced = self.service.resolve_conflicts([(conflict, "server")])
+        self.assertFalse(has_unsynced)
+        self.assertIsNone(self.service.groups.get("group-1"))
+
+    def test_resolve_conflicts_supports_server_rollback_and_local_delete_override(self) -> None:
+        # Admin B edits lesson-1 locally and deletes lesson-2 locally
+        self.service.update_lesson_field("lesson-1", "subject", "Высшая математика")
+        self.service.delete_lesson("lesson-2", "group-1", "monday")
+
+        # Server has edits to BOTH lesson-1 (odd parity) and lesson-2
+        server_group_v2 = {
+            "id": "group-1",
+            "name": "ИВТ-21",
+            "has_week_parity": True,
+            "version": 2,
+            "name_version": 1,
+            "days": {
+                "monday": [
+                    {
+                        "id": "lesson-1",
+                        "subject": "Матан",
+                        "classroom": "202",
+                        "teacher": "Сидоров",
+                        "from_time": "09:00",
+                        "to_time": "10:30",
+                        "week_parity": "odd",
+                        "version": 2,
+                    },
+                    {
+                        "id": "lesson-2",
+                        "subject": "Квантовая физика",
+                        "classroom": "102",
+                        "teacher": "Петров",
+                        "from_time": "10:45",
+                        "to_time": "12:15",
+                        "week_parity": "all",
+                        "version": 2,
+                    },
+                ]
+            },
+        }
+        merged = merge_server_group_json(self.conn, "sched-1", server_group_v2)
+        self.conn.commit()
+        self.assertEqual(len(merged.conflicts), 2)
+        by_id = {c.entity_id: c for c in merged.conflicts}
+        self.assertEqual(by_id["lesson-1"].kind, "edit_vs_edit")
+        self.assertEqual(by_id["lesson-2"].kind, "delete_vs_edit")
+        self.assertEqual(by_id["lesson-1"].local_payload["subject"], "Высшая математика")
+        self.assertEqual(by_id["lesson-1"].server_payload["subject"], "Матан")
+
+        # Choose server for lesson-1, and local (keep deleting) for lesson-2
+        has_unsynced = self.service.resolve_conflicts([
+            (by_id["lesson-1"], "server"),
+            (by_id["lesson-2"], "local"),
+        ])
+        self.assertTrue(has_unsynced)
+        l1 = self.service.lessons.get("lesson-1")
+        l2 = self.service.lessons.get("lesson-2")
+        self.assertEqual(l1.subject, "Матан")
+        self.assertEqual(l1.classroom, "202")
+        self.assertEqual(l1.week_parity, "odd")
+        self.assertFalse(l1.dirty)
+        self.assertTrue(self.service.groups.get("group-1").has_week_parity)
+        self.assertTrue(l2.deleted)
+        self.assertTrue(l2.dirty)
+        self.assertEqual(l2.base_version, 2)
+
+    def test_duplicate_name_409_reports_clear_error_without_conflict_only_flag(self) -> None:
+        g2 = self.service.add_group("sched-1", "ИВТ-21")
+        captured: list[tuple] = []
+        results: list[tuple[bool, str]] = []
+        self.service.syncFinished.connect(lambda ok, msg: results.append((ok, msg)))
+
+        def fake_run(worker, on_ok=None, on_err=None):
+            captured.append((worker, on_ok, on_err))
+            return worker
+
+        with (
+            patch.object(type(settings), "access_token", property(lambda _self: "tok")),
+            patch("app.database.service.worker_manager.run", side_effect=fake_run),
+        ):
+            self.service.push_all_to_server()
+            captured[0][2]({
+                "status_code": 409,
+                "detail": "Group with this name already exists",
+                "duplicate_name": True,
+                "existing_group_id": "group-1",
+                "current_name": "ИВТ-21",
+            })
+
+        self.assertEqual(len(results), 1)
+        self.assertFalse(results[0][0])
+        self.assertIn("уже существует", results[0][1])
+        self.assertFalse(self.service.last_push_conflicts_only)
+        self.assertIsNotNone(self.service.groups.get(g2.id))
+
+    def test_conflict_dialog_and_single_modal_on_push_conflict(self) -> None:
+        c1 = SyncConflict(
+            entity_type="lesson",
+            entity_id="lesson-1",
+            name="Математика",
+            server_payload={
+                "id": "lesson-1",
+                "subject": "Матан",
+                "from_time": "09:00",
+                "to_time": "10:30",
+                "day_of_week": "monday",
+                "week_parity": "all",
+                "version": 2,
+                "group_name": "ИВТ-21",
+            },
+            schedule_id="sched-1",
+            group_id="group-1",
+            local_payload={
+                "id": "lesson-1",
+                "subject": "Алгебра",
+                "from_time": "09:00",
+                "to_time": "10:30",
+                "day_of_week": "monday",
+                "week_parity": "all",
+            },
+            kind="edit_vs_edit",
+        )
+        c2 = SyncConflict(
+            entity_type="lesson",
+            entity_id="lesson-2",
+            name="Физика",
+            server_payload={
+                "id": "lesson-2",
+                "subject": "Квантовая физика",
+                "from_time": "10:45",
+                "to_time": "12:15",
+                "day_of_week": "monday",
+                "week_parity": "all",
+                "version": 2,
+                "group_name": "ИВТ-21",
+            },
+            schedule_id="sched-1",
+            group_id="group-1",
+            local_payload={"id": "lesson-2", "subject": "Физика", "deleted": True},
+            kind="delete_vs_edit",
+        )
+        dlg = ConflictDialog([c1, c2], from_push=True)
+        self.addCleanup(dlg.deleteLater)
+        # Defaults: edit_vs_edit -> local, delete_vs_edit -> server
+        self.assertEqual(
+            [(c.entity_id, ch) for c, ch in dlg.resolutions()],
+            [("lesson-1", "local"), ("lesson-2", "server")],
+        )
+        dlg.select_all("server")
+        self.assertEqual(
+            [(c.entity_id, ch) for c, ch in dlg.resolutions()],
+            [("lesson-1", "server"), ("lesson-2", "server")],
+        )
+
+        # Verify MainWindow does not show duplicate QMessageBox when conflictsDetected has a receiver
+        win = MainWindow(self.service, AUTH_LEVEL.ADMIN, "admin")
+        self.addCleanup(win.cleanup)
+        self.addCleanup(win.deleteLater)
+        self.service.conflictsDetected.connect(lambda _c: None)
+        self.service.last_push_conflicts_only = True
+        with patch("app.ui.windows.MainWindow.QMessageBox.warning") as warn_mock:
+            win._on_sync_finished(False, "Конфликт")
+        warn_mock.assert_not_called()
+
+        # Verify AppController._on_sync_conflicts applies chosen server version and triggers push only if unsynced
+        controller = AppController()
+        self.addCleanup(controller.shutdown)
+        self.addCleanup(controller._close_main_window)
+        self.addCleanup(controller.deleteLater)
+        controller._active_role = AUTH_LEVEL.ADMIN
+        controller.main_window = win
+
+        self.service.update_lesson_field("lesson-1", "subject", "Алгебра")
+        with (
+            patch("app.controller.schedule_service", self.service),
+            patch("app.controller.ConflictDialog.exec", return_value=ConflictDialog.DialogCode.Accepted),
+            patch("app.controller.ConflictDialog.resolutions", return_value=[(c1, "server")]),
+            patch("app.controller.QMessageBox.information") as info_mock,
+            patch.object(win, "_save_request") as save_mock,
+        ):
+            controller._on_sync_conflicts([c1], from_push=True)
+        self.assertEqual(self.service.lessons.get("lesson-1").subject, "Матан")
+        self.assertFalse(self.service.has_any_unsynced())
+        save_mock.assert_not_called()
+        info_mock.assert_called_once()
+
+        # Now choose "local" -> controller must trigger follow-up save when from_push=True
+        self.service.update_lesson_field("lesson-1", "subject", "Высшая математика")
+        with (
+            patch("app.controller.schedule_service", self.service),
+            patch("app.controller.ConflictDialog.exec", return_value=ConflictDialog.DialogCode.Accepted),
+            patch("app.controller.ConflictDialog.resolutions", return_value=[(c1, "local")]),
+            patch.object(win, "_save_request") as save_mock,
+        ):
+            controller._on_sync_conflicts([c1], from_push=True)
+        save_mock.assert_called_once_with(None)
 
 
 class NetworkRecoveryAndUiTests(unittest.TestCase):

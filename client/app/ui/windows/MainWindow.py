@@ -567,11 +567,16 @@ class MainWindow(QMainWindow):
     def _on_sync_finished(self, success: bool, message: str):
         self.set_busy(False)
         self.setEnabled(True)
+        suppress_conflict_alert = (
+            not success
+            and getattr(self.service, "last_push_conflicts_only", False)
+            and self.service.receivers(self.service.conflictsDetected) > 0
+        )
         if self._sync_for_logout:
             self._sync_for_logout = False
             if success:
                 auth_manager.logout()
-            else:
+            elif not suppress_conflict_alert:
                 QMessageBox.warning(
                     self, "Ошибка сохранения", f"Не удалось сохранить изменения: {message}"
                 )
@@ -582,7 +587,7 @@ class MainWindow(QMainWindow):
             if success:
                 self._allow_close = True
                 self.close()
-            else:
+            elif not suppress_conflict_alert:
                 QMessageBox.warning(
                     self, "Ошибка сохранения", f"Не удалось сохранить изменения: {message}"
                 )
@@ -594,7 +599,7 @@ class MainWindow(QMainWindow):
 
         if success:
             QMessageBox.information(self, "Сохранение", message)
-        else:
+        elif not suppress_conflict_alert:
             QMessageBox.warning(
                 self, "Ошибка сохранения", f"Не удалось сохранить изменения: {message}"
             )

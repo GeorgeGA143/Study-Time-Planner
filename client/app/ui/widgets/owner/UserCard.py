@@ -2,7 +2,7 @@ from app.database.dataclasses import ServerRoles, User
 from app.ui.widgets.minor import Button, CheckBox, HBox, Input
 from app.ui.widgets.owner.dialogs import PasswordDialog
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QComboBox, QFrame, QSizePolicy
+from PyQt6.QtWidgets import QComboBox, QFrame, QSizePolicy, QStyledItemDelegate
 
 from .GroupPicker import GroupPicker
 
@@ -26,6 +26,8 @@ class UserCard(QFrame):
             handler_on_focus_out=True
         )
         self.role = QComboBox()
+        self.role.setObjectName("role")
+        self.role.setItemDelegate(QStyledItemDelegate())
         self.change_password = Button(
             "Сменить пароль",
             self.password_change,
@@ -61,7 +63,7 @@ class UserCard(QFrame):
 
         HBox(
             self.name, self.role, self.group, self.active,
-            self.change_password, Button("Удалить", self._delete),
+            self.change_password, Button("Удалить", self._delete, "user-delete"),
             parent=self, stretches=[0, 0, 1]
         )
         self._apply_active(user.is_active)

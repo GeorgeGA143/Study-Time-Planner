@@ -1,9 +1,8 @@
 from typing import Any
 
+from app.core.constants import NO_GROUP
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QMenu, QToolButton
-
-from app.core.constants import NO_GROUP
 
 
 class GroupPicker(QToolButton):
@@ -22,7 +21,7 @@ class GroupPicker(QToolButton):
         }
 
         self._menu = QMenu(self)
-        self._menu.setObjectName("group-pick")
+        self._menu.setObjectName("group-picker")
         self._menu.addAction(NO_GROUP).setData((None, None))
         text = NO_GROUP
         for id, schedule in self.schedules.items():
@@ -34,6 +33,7 @@ class GroupPicker(QToolButton):
             if len(groups) == 0: continue
 
             sub = self._menu.addMenu(name)
+            sub.setObjectName("group")
             for gid, gname in groups:
                 label = f"{name} / {gname}"
                 self._labels[(id, gid)] = label

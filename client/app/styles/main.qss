@@ -1,4 +1,5 @@
 *, QTabBar::tab{font-size:16px;border-style:solid;border-width:1px;}
+QMenu::item{border-style:solid;border-width:1px;}
 QMessageBox Label, Input{
     border: none;
 }
@@ -148,6 +149,42 @@ QComboBox#lesson-parity QAbstractItemView::item {
 UserCard *{
     padding: 5px 5px 5px 5px;
 }
+UserCard QComboBox::drop-down {
+    width: 0px;
+}
+UserCard QComboBox QAbstractItemView {
+    padding: 0px;
+    outline: 0px;
+}
+UserCard QComboBox QAbstractItemView::item {
+    padding: 4px 8px;
+}
+UserCard CheckBox {
+    border: none;
+    background-color: transparent;
+    image: none;
+}
+UserCard CheckBox:checked,
+UserCard CheckBox:unchecked,
+UserCard CheckBox:hover,
+UserCard CheckBox:checked:hover,
+UserCard CheckBox:unchecked:hover {
+    background-color: transparent;
+}
+UserCard CheckBox::indicator {
+    border-style: solid;
+    border-width: 1px;
+    image: none;
+}
+UserCard CheckBox::indicator:checked {
+    image: none;
+}
+QMenu#group-picker, QMenu#group {
+    padding: 4px 0px;
+}
+QMenu#group-picker::item, QMenu#group::item {
+    padding: 6px 24px 6px 12px;
+}
 
 Label#header, QTabBar, QTabBar::tab{
     font-size: 20px;
@@ -171,4 +208,39 @@ QScrollArea{
 }
 #HIDE{
     border: none;
+}
+
+QScrollBar:vertical {
+    width: 10px;
+    margin: 0px;
+}
+QScrollBar:horizontal {
+    height: 10px;
+    margin: 0px;
+}
+QScrollBar::handle:vertical {
+    min-height: 28px;
+    border-radius: 5px;
+}
+QScrollBar::handle:horizontal {
+    min-width: 28px;
+    border-radius: 5px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0px;
+    height: 0px;
+    border: none;
+    background: none;
+}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical,
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
+    background: none;
+    border: none;
+}
+QScrollBar::up-arrow, QScrollBar::down-arrow,
+QScrollBar::left-arrow, QScrollBar::right-arrow {
+    width: 0px;
+    height: 0px;
+    background: none;
 }

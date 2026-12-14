@@ -14,6 +14,7 @@ from app.database.service import schedule_service
 from app.managers.auth_manager import auth_manager
 from app.network.data_loader import DataLoader
 from app.network.workers import NetworkWorker, worker_manager
+from app.ui.widgets.ConflictDialog import ConflictDialog
 from app.ui.widgets.EnterPath import EnterPath, Mode
 from app.ui.windows import LoginWindow, MainWindow, OwnerWindow
 
@@ -41,9 +42,13 @@ class AppController(QObject):
         self.loader.failed.connect(self._on_data_failed)
         self.loader.authenticationFailed.connect(auth_manager.expire)
         self.loader.needsLocal.connect(self._on_local_file_not_found)
-        self.loader.conflictsDetected.connect(self._on_sync_conflicts)
+        self.loader.conflictsDetected.connect(
+            lambda conflicts: self._on_sync_conflicts(conflicts, from_push=False)
+        )
         schedule_service.authenticationFailed.connect(auth_manager.expire)
-        schedule_service.conflictsDetected.connect(self._on_sync_conflicts)
+        schedule_service.conflictsDetected.connect(
+            lambda conflicts: self._on_sync_conflicts(conflicts, from_push=True)
+        )
 
         auth_manager.login_success.connect(self._on_login_success)
         auth_manager.login_failed.connect(self._on_login_failed)
@@ -307,37 +312,36 @@ class AppController(QObject):
             parent = self.login_window
         QMessageBox.warning(parent, "Ошибка связи с сервером", message)
 
-    def _on_sync_conflicts(self, conflicts):
+    def _on_sync_conflicts(self, conflicts, *, from_push: bool = False):
         if not conflicts:
             return
-        labels = {
-            "schedule": "расписание",
-            "group": "группа",
-            "lesson": "занятие",
-        }
-        lines = []
-        for conflict in conflicts[:8]:
-            label = labels.get(conflict.entity_type, "запись")
-            name = conflict.name or conflict.entity_id
-            server_payload = conflict.server_payload
-            if server_payload.get("deleted"):
-                state = " (на сервере удалено)"
-            elif server_payload.get("version") is not None:
-                state = f" (версия сервера {server_payload['version']})"
+        dialog = ConflictDialog(
+            conflicts,
+            from_push=from_push,
+            parent=self.main_window,
+        )
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        resolutions = dialog.resolutions()
+        if not resolutions:
+            return
+        has_unsynced = schedule_service.resolve_conflicts(resolutions)
+        if not from_push:
+            return
+        if has_unsynced:
+            if (
+                self.main_window is not None
+                and not getattr(self.main_window, "owner", False)
+            ):
+                self.main_window._save_request(None)
             else:
-                state = ""
-            lines.append(f"• {label}: {name}{state}")
-        if len(conflicts) > len(lines):
-            lines.append(f"И ещё конфликтов: {len(conflicts) - len(lines)}")
-        message = (
-            "На сервере изменились записи, которые также изменялись локально. "
-            "Неконфликтующие изменения объединены автоматически, а локальные "
-            "правки в конфликтующих записях сохранены для проверки. Конфликты:\n\n"
-            + "\n".join(lines)
-        )
-        QMessageBox.warning(
-            self.main_window, "Конфликт синхронизации", message
-        )
+                schedule_service.push_all_to_server()
+        elif self.main_window is not None:
+            QMessageBox.information(
+                self.main_window,
+                "Синхронизация",
+                "Принята версия сервера. Расписание синхронизировано.",
+            )
 
     def _on_session_expired(self, message):
         self._mark_online()

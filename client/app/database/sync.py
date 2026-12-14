@@ -16,6 +16,10 @@ class SyncConflict:
     entity_id: str
     name: str
     server_payload: dict[str, Any]
+    schedule_id: str = ""
+    group_id: str = ""
+    local_payload: dict[str, Any] | None = None
+    kind: str = "edit_vs_edit"
 
 
 @dataclass
@@ -49,11 +53,32 @@ def _savepoint(conn: sqlite3.Connection, name: str) -> Iterator[None]:
         conn.execute(f"RELEASE SAVEPOINT {name}")
 
 
+def _lesson_row_payload(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "id": str(row["id"]),
+        "server_id": row["server_id"],
+        "day_of_week": row["day_of_week"],
+        "week_parity": row["week_parity"],
+        "subject": row["subject"],
+        "classroom": row["classroom"] or "",
+        "from_time": row["from_time"],
+        "to_time": row["to_time"],
+        "teacher": row["teacher"] or "",
+        "deleted": bool(row["deleted"]),
+    }
+
+
 def _add_conflict(
     conflicts: list[SyncConflict],
     entity_type: str,
-    entity_id: str, name: str,
+    entity_id: str,
+    name: str,
     server_payload: dict[str, Any],
+    *,
+    schedule_id: str = "",
+    group_id: str = "",
+    local_payload: dict[str, Any] | None = None,
+    kind: str = "edit_vs_edit",
 ) -> None:
     if any(
         conflict.entity_type == entity_type
@@ -66,6 +91,10 @@ def _add_conflict(
         entity_id=entity_id,
         name=name,
         server_payload=server_payload,
+        schedule_id=schedule_id,
+        group_id=group_id,
+        local_payload=local_payload,
+        kind=kind,
     ))
 
 
@@ -195,6 +224,7 @@ def apply_schedule_json(
     payload: dict[str, Any],
     *,
     full_snapshot: bool = True,
+    prune_missing_groups: bool | None = None,
 ) -> SyncResult:
     if not isinstance(payload, dict):
         raise TypeError("ожидался JSON-объект расписания")
@@ -467,7 +497,7 @@ def apply_schedule_json(
                         (local_id,),
                     )
 
-        if full_snapshot:
+        if (full_snapshot if prune_missing_groups is None else prune_missing_groups):
             local_groups = conn.execute(
                 """SELECT * FROM groups
                    WHERE schedule_id=? AND deleted=0""",
@@ -668,6 +698,14 @@ def merge_server_group_json(
                         "name": server_name,
                         "version": server_group_version,
                     },
+                    schedule_id=schedule_id,
+                    group_id=group_id,
+                    local_payload={
+                        "id": group_id,
+                        "name": group["name"],
+                        "deleted": True,
+                    },
+                    kind="delete_vs_edit",
                 )
                 conn.execute(
                     """UPDATE groups
@@ -694,6 +732,13 @@ def merge_server_group_json(
                             "name": server_name,
                             "version": server_group_version,
                         },
+                        schedule_id=schedule_id,
+                        group_id=group_id,
+                        local_payload={
+                            "id": group_id,
+                            "name": group["name"],
+                        },
+                        kind="edit_vs_edit",
                     )
                 conn.execute(
                     "UPDATE groups SET version=? WHERE id=?",
@@ -809,7 +854,15 @@ def merge_server_group_json(
                             "lesson",
                             local_id,
                             lesson["subject"],
-                            {**lesson_payload, "group_name": server_name},
+                            {
+                                **lesson_payload,
+                                "day_of_week": day,
+                                "group_name": server_name,
+                            },
+                            schedule_id=schedule_id,
+                            group_id=group_id,
+                            local_payload=_lesson_row_payload(lesson),
+                            kind="delete_vs_edit",
                         )
                         conn.execute(
                             """UPDATE lessons SET
@@ -857,7 +910,15 @@ def merge_server_group_json(
                         "lesson",
                         local_id,
                         lesson["subject"],
-                        {**lesson_payload, "group_name": server_name},
+                        {
+                            **lesson_payload,
+                            "day_of_week": day,
+                            "group_name": server_name,
+                        },
+                        schedule_id=schedule_id,
+                        group_id=group_id,
+                        local_payload=_lesson_row_payload(lesson),
+                        kind="edit_vs_edit",
                     )
                     conn.execute(
                         "UPDATE lessons SET base_version=? WHERE id=?",
@@ -893,6 +954,10 @@ def merge_server_group_json(
                         "deleted": True,
                         "group_name": server_name,
                     },
+                    schedule_id=schedule_id,
+                    group_id=group_id,
+                    local_payload=_lesson_row_payload(local_lesson),
+                    kind="edit_vs_delete",
                 )
                 conn.execute(
                     "UPDATE lessons SET server_id=NULL, dirty=1, deleted=0 WHERE id=?",
@@ -916,6 +981,132 @@ def merge_server_group_json(
     return SyncResult(
         schedule_id=schedule_id,
         groups_applied=1,
+        lessons_applied=lessons_applied,
+        conflicts=conflicts,
+    )
+
+
+def sync_schedule_snapshot(
+    conn: sqlite3.Connection,
+    payload: dict[str, Any],
+) -> SyncResult:
+    """Apply a full server schedule snapshot while three-way merging dirty groups.
+
+    Unlike ``apply_schedule_json(..., full_snapshot=False)``, clean groups still
+    prune lessons deleted on the server, and groups deleted on the server are
+    reconciled even when other groups have unsaved local edits.
+    """
+    if not isinstance(payload, dict):
+        raise TypeError("ожидался JSON-объект расписания")
+    if "schedule_id" not in payload:
+        raise ValueError("у расписания отсутствует schedule_id")
+
+    conn.row_factory = sqlite3.Row
+    schedule_id = str(payload["schedule_id"])
+    dirty_group_rows = conn.execute(
+        """SELECT DISTINCT g.id
+           FROM groups g
+           LEFT JOIN lessons l ON l.group_id=g.id
+           WHERE g.schedule_id=? AND (g.dirty=1 OR l.dirty=1)""",
+        (schedule_id,),
+    ).fetchall()
+    dirty_group_ids = {str(row[0]) for row in dirty_group_rows}
+
+    if (
+        not dirty_group_ids
+        or bool(payload.get("deleted", False))
+        or not isinstance(payload.get("groups"), list)
+    ):
+        return apply_schedule_json(conn, payload, full_snapshot=True)
+
+    conflicts: list[SyncConflict] = []
+    groups_applied = 0
+    lessons_applied = 0
+
+    with _savepoint(conn, "sync_schedule_snapshot"):
+        clean_groups: list[dict[str, Any]] = []
+        dirty_payloads: list[dict[str, Any]] = []
+        seen_group_ids: set[str] = set()
+        for group_item in payload["groups"]:
+            if not isinstance(group_item, dict) or "id" not in group_item:
+                raise TypeError("каждая группа должна быть объектом с полем id")
+            gid = str(group_item["id"])
+            seen_group_ids.add(gid)
+            if gid in dirty_group_ids and not bool(group_item.get("deleted", False)):
+                dirty_payloads.append(group_item)
+            else:
+                clean_groups.append(group_item)
+
+        clean_result = apply_schedule_json(
+            conn,
+            {**payload, "groups": clean_groups},
+            full_snapshot=True,
+            prune_missing_groups=False,
+        )
+        groups_applied += clean_result.groups_applied
+        lessons_applied += clean_result.lessons_applied
+        conflicts.extend(clean_result.conflicts)
+
+        for group_item in dirty_payloads:
+            merged = merge_server_group_json(conn, schedule_id, group_item)
+            groups_applied += merged.groups_applied
+            lessons_applied += merged.lessons_applied
+            conflicts.extend(merged.conflicts)
+
+        local_groups = conn.execute(
+            "SELECT * FROM groups WHERE schedule_id=?",
+            (schedule_id,),
+        ).fetchall()
+        for local_group in local_groups:
+            group_id = str(local_group["id"])
+            if group_id in seen_group_ids:
+                continue
+            if local_group["deleted"]:
+                # Deleted both locally and on the server -> clean up completely.
+                conn.execute("DELETE FROM groups WHERE id=?", (group_id,))
+                continue
+            if not _has_dirty_group_data(conn, group_id):
+                conn.execute(
+                    "UPDATE groups SET deleted=1, dirty=0 WHERE id=?",
+                    (group_id,),
+                )
+                conn.execute(
+                    "UPDATE lessons SET deleted=1, dirty=0 WHERE group_id=?",
+                    (group_id,),
+                )
+                continue
+            if local_group["dirty"] and int(local_group["version"]) == 0:
+                # Newly created local group (or already queued for recreation).
+                continue
+            # Existing server group was deleted by another admin while edited locally.
+            conn.execute(
+                "UPDATE groups SET version=0, dirty=1 WHERE id=?",
+                (group_id,),
+            )
+            conn.execute(
+                """UPDATE lessons
+                   SET server_id=NULL, base_version=0, dirty=1
+                   WHERE group_id=? AND deleted=0""",
+                (group_id,),
+            )
+            _add_conflict(
+                conflicts,
+                "group",
+                group_id,
+                local_group["name"],
+                {"id": group_id, "deleted": True},
+                schedule_id=schedule_id,
+                group_id=group_id,
+                local_payload={
+                    "id": group_id,
+                    "name": local_group["name"],
+                },
+                kind="edit_vs_delete",
+            )
+
+    return SyncResult(
+        schedule_id=schedule_id,
+        groups_applied=groups_applied,
         lessons_applied=lessons_applied,
         conflicts=conflicts,
     )

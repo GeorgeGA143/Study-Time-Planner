@@ -9,6 +9,19 @@
       "has_week_parity": false,
       "version": 0,
       "days": {
+        "friday": [
+          {
+            "id": "local-lesson:6e66990a-d282-4f48-9d11-e7f0467a773e",
+            "subject": "f4eriufkherf",
+            "classroom": "erfefd",
+            "from_time": "13:00",
+            "to_time": "14:01",
+            "teacher": "f,ermfklrnmkfrm,",
+            "week_parity": "all",
+            "version": 0,
+            "marked": false
+          }
+        ],
         "monday": [
           {
             "id": "local-lesson:bf866fe1-19d0-4daa-986b-e911cb7f8697",
@@ -19,11 +32,11 @@
             "teacher": "Урматкулова Асель Бекзатовна",
             "week_parity": "all",
             "version": 0,
-            "marked": true
+            "marked": false
           }
         ]
       }
     }
   ],
-  "mark_week": "2026-W50"
+  "mark_week": "2026-W51"
 }

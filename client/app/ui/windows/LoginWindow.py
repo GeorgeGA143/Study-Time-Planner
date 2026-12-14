@@ -122,10 +122,11 @@ class LoginWindow(QWidget):
     def show_server_link_input(self):
         dialog = QDialog(self)
         dialog.setWindowTitle("Подключение")
+        dialog.setObjectName("server-link-input")
         input = Input(settings.base_url, "https://...")
         VBox(
             Label("Введите ссылку на активный сервер"),
-            input,
+        input,
             HBox(
                 Button("Отмена", lambda: dialog.reject(), "decline"),
                 Button("Подтвердить", lambda: dialog.accept(), "accept")

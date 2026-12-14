@@ -1,5 +1,6 @@
 *{font-size:16px;border-style:solid;border-width:1px;}
-QCheckBox#theme-delete{margin-left:5px;}
+QMenu#theme-picker{padding:4px 0px;}
+CheckBox#theme-delete{margin:0px;padding:4px 10px;}
 #logout-ensure{margin-bottom:30px;}
 Button#logout{margin-top:15px;padding:3px 0px 3px 0px;}
 Label{font-size:18px;margin-bottom:16px;}
@@ -30,3 +31,10 @@ CheckBox#saturday:hover{background-color:transparent;}
 CheckBox#saturday:checked:hover{background-color:transparent;}
 CheckBox#saturday:unchecked:hover{background-color:transparent;}
 ThemePicker{border-style:solid;border-width:1px;padding-right:4px;}
+QScrollBar:vertical{width:10px;margin:0px;}
+QScrollBar:horizontal{height:10px;margin:0px;}
+QScrollBar::handle:vertical{min-height:28px;border-radius:5px;}
+QScrollBar::handle:horizontal{min-width:28px;border-radius:5px;}
+QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical,QScrollBar::add-line:horizontal,QScrollBar::sub-line:horizontal{width:0px;height:0px;border:none;background:none;}
+QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical,QScrollBar::add-page:horizontal,QScrollBar::sub-page:horizontal{background:none;border:none;}
+QScrollBar::up-arrow,QScrollBar::down-arrow,QScrollBar::left-arrow,QScrollBar::right-arrow{width:0px;height:0px;background:none;}

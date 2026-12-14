@@ -1,0 +1,976 @@
+* {
+  background-color: rgba(17, 21, 31, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(0, 0, 0, 0);
+  selection-background-color: rgba(43, 60, 107, 255);
+  selection-color: rgba(230, 236, 247, 255);
+}
+Label,Input,BookmarkInput,QListWidget,QTabBar::tab {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(230, 236, 247, 255);
+  placeholder-text-color: rgba(107, 122, 150, 255);
+  selection-background-color: rgba(43, 60, 107, 255);
+  selection-color: rgba(230, 236, 247, 255);
+}
+Button,QToolButton {
+  background-color: rgba(28, 36, 52, 255);
+  color: rgba(226, 232, 245, 255);
+  border-color: rgba(44, 56, 78, 255);
+  qproperty-iconColor: rgba(154, 169, 196, 255);
+  qproperty-iconColorHover: rgba(124, 154, 255, 255);
+  qproperty-iconColorChecked: rgba(124, 154, 255, 255);
+  qproperty-iconColorDisabled: rgba(78, 91, 115, 255);
+}
+Button:hover,QToolButton:hover {
+  background-color: rgba(36, 46, 66, 255);
+  border-color: rgba(75, 97, 150, 255);
+}
+Button:pressed,QToolButton:pressed {
+  background-color: rgba(24, 32, 48, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button:disabled,QToolButton:disabled {
+  background-color: rgba(22, 28, 40, 255);
+  color: rgba(90, 103, 128, 255);
+  border-color: rgba(35, 44, 61, 255);
+}
+#main {
+  background-color: rgba(17, 21, 31, 255);
+}
+LoginWindow {
+  background-color: rgba(17, 21, 31, 255);
+}
+QDialog {
+  background-color: rgba(24, 31, 45, 255);
+}
+SettingsMenu {
+  background-color: rgba(17, 21, 31, 255);
+}
+QMessageBox {
+  background-color: rgba(24, 31, 45, 255);
+}
+QMessageBox QLabel {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(230, 236, 247, 255);
+}
+QMessageBox QAbstractButton {
+  background-color: rgba(31, 40, 58, 255);
+  color: rgba(226, 232, 245, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QMessageBox QAbstractButton:hover {
+  background-color: rgba(40, 53, 78, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+QMessageBox QAbstractButton:pressed {
+  background-color: rgba(26, 35, 52, 255);
+}
+Frame#topper {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(24, 31, 46, 255), stop:1 rgba(29, 38, 56, 255), spread:pad);
+  border-color: rgba(40, 52, 73, 255);
+}
+Label#greeting {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(241, 245, 252, 255);
+}
+QComboBox#parity {
+  background-color: rgba(30, 39, 56, 255);
+  color: rgba(226, 232, 245, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QComboBox#parity:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+QComboBox#parity QAbstractItemView {
+  background-color: rgba(25, 33, 48, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QComboBox#parity QAbstractItemView::item {
+  background-color: rgba(25, 33, 48, 255);
+  color: rgba(220, 228, 244, 255);
+}
+QComboBox#parity QAbstractItemView::item:hover,QComboBox#parity QAbstractItemView::item:selected {
+  background-color: rgba(38, 53, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+Button#refresh {
+  background-color: rgba(30, 39, 56, 255);
+  border-color: rgba(45, 58, 80, 255);
+  qproperty-iconColor: rgba(154, 169, 196, 255);
+  qproperty-iconColorHover: rgba(124, 154, 255, 255);
+  qproperty-iconColorDisabled: rgba(78, 91, 115, 255);
+}
+Button#refresh:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#refresh:pressed {
+  background-color: rgba(28, 38, 56, 255);
+}
+Button#save {
+  background-color: rgba(30, 39, 56, 255);
+  border-color: rgba(45, 58, 80, 255);
+  qproperty-iconColor: rgba(74, 222, 128, 255);
+  qproperty-iconColorHover: rgba(134, 239, 172, 255);
+  qproperty-iconColorDisabled: rgba(78, 91, 115, 255);
+}
+Button#save:hover {
+  background-color: rgba(22, 48, 36, 255);
+  border-color: rgba(34, 197, 94, 255);
+}
+Button#save:pressed {
+  background-color: rgba(19, 41, 31, 255);
+}
+Button#theme {
+  background-color: rgba(30, 39, 56, 255);
+  border-color: rgba(45, 58, 80, 255);
+  qproperty-iconColor: rgba(251, 191, 36, 255);
+  qproperty-iconColorHover: rgba(252, 211, 77, 255);
+  qproperty-iconColorChecked: rgba(129, 140, 248, 255);
+}
+Button#theme:hover {
+  background-color: rgba(37, 44, 68, 255);
+  border-color: rgba(99, 102, 241, 255);
+}
+Button#theme:pressed {
+  background-color: rgba(30, 36, 56, 255);
+}
+Button#theme:checked {
+  background-color: rgba(32, 42, 70, 255);
+  border-color: rgba(79, 109, 245, 255);
+}
+Button#settings {
+  background-color: rgba(30, 39, 56, 255);
+  border-color: rgba(45, 58, 80, 255);
+  qproperty-iconColor: rgba(154, 169, 196, 255);
+  qproperty-iconColorHover: rgba(124, 154, 255, 255);
+}
+Button#settings:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#settings:pressed {
+  background-color: rgba(28, 38, 56, 255);
+}
+QTabBar {
+  background-color: rgba(0, 0, 0, 0);
+}
+QTabBar::tab {
+  background-color: rgba(22, 28, 40, 255);
+  color: rgba(139, 154, 181, 255);
+  border-color: rgba(38, 49, 68, 255);
+}
+QTabBar::tab:hover {
+  background-color: rgba(30, 38, 54, 255);
+  color: rgba(220, 228, 244, 255);
+}
+QTabBar::tab:selected {
+  background-color: rgba(34, 44, 64, 255);
+  color: rgba(138, 165, 255, 255);
+  border-color: rgba(55, 71, 102, 255);
+}
+QTabBar#schedules::tab, OwnerWindow QListWidget::item {
+  background-color: rgba(22, 28, 40, 255);
+  color: rgba(139, 154, 181, 255);
+  border-color: rgba(38, 49, 68, 255);
+}
+QTabBar#schedules::tab:hover,OwnerWindow QListWidget::item:hover {
+  background-color: rgba(30, 38, 54, 255);
+  color: rgba(220, 228, 244, 255);
+}
+QTabBar#schedules::tab:selected,OwnerWindow QListWidget::item:selected {
+  background-color: rgba(34, 44, 64, 255);
+  color: rgba(138, 165, 255, 255);
+  border-color: rgba(55, 71, 102, 255);
+}
+QTabBar#days::tab {
+  background-color: rgba(22, 28, 40, 255);
+  color: rgba(139, 154, 181, 255);
+  border-color: rgba(38, 49, 68, 255);
+}
+QTabBar#days::tab:hover {
+  background-color: rgba(30, 38, 54, 255);
+  color: rgba(220, 228, 244, 255);
+}
+QTabBar#days::tab:selected {
+  background-color: rgba(34, 44, 64, 255);
+  color: rgba(138, 165, 255, 255);
+  border-color: rgba(55, 71, 102, 255);
+}
+QMainWindow QListWidget {
+  background-color: rgba(23, 30, 43, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+QListWidget#groups {
+  background-color: rgba(23, 30, 43, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+OwnerWindow QListWidget {
+  background-color: rgba(23, 30, 43, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+QListWidget#groups::item {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(183, 196, 219, 255);
+}
+QListWidget#groups::item:hover {
+  background-color: rgba(32, 42, 61, 255);
+  color: rgba(238, 243, 252, 255);
+}
+QListWidget#groups::item:selected {
+  background-color: rgba(37, 52, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+OwnerWindow Label#header {
+  background-color: rgba(28, 36, 52, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+#owner-left Label#header {
+  background-color: rgba(28, 36, 52, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+UsersControl Label#header {
+  background-color: rgba(28, 36, 52, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+Button#add {
+  background-color: rgba(21, 43, 33, 255);
+  border-color: rgba(35, 83, 61, 255);
+  qproperty-iconColor: rgba(74, 222, 128, 255);
+  qproperty-iconColorHover: rgba(134, 239, 172, 255);
+}
+Button#add:hover {
+  background-color: rgba(27, 59, 44, 255);
+  border-color: rgba(34, 197, 94, 255);
+}
+Button#add:pressed {
+  background-color: rgba(20, 46, 34, 255);
+}
+Button#rename {
+  background-color: rgba(25, 38, 64, 255);
+  border-color: rgba(44, 68, 115, 255);
+  qproperty-iconColor: rgba(96, 165, 250, 255);
+  qproperty-iconColorHover: rgba(147, 197, 253, 255);
+}
+Button#rename:hover {
+  background-color: rgba(33, 52, 87, 255);
+  border-color: rgba(59, 130, 246, 255);
+}
+Button#rename:pressed {
+  background-color: rgba(23, 36, 61, 255);
+}
+Button#delete {
+  background-color: rgba(48, 26, 32, 255);
+  border-color: rgba(94, 42, 54, 255);
+  qproperty-iconColor: rgba(248, 113, 113, 255);
+  qproperty-iconColorHover: rgba(252, 165, 165, 255);
+}
+Button#delete:hover {
+  background-color: rgba(69, 33, 42, 255);
+  border-color: rgba(239, 68, 68, 255);
+}
+Button#delete:pressed {
+  background-color: rgba(45, 22, 28, 255);
+}
+Button#big-add {
+  background-color: rgba(21, 43, 33, 255);
+  color: rgba(74, 222, 128, 255);
+  border-color: rgba(35, 83, 61, 255);
+  qproperty-iconColor: rgba(74, 222, 128, 255);
+  qproperty-iconColorHover: rgba(134, 239, 172, 255);
+}
+Button#big-add:hover {
+  background-color: rgba(27, 59, 44, 255);
+  border-color: rgba(34, 197, 94, 255);
+}
+Button#big-add:pressed {
+  background-color: rgba(20, 46, 34, 255);
+}
+#lessons {
+  background-color: rgba(17, 21, 31, 255);
+  border-color: rgba(38, 49, 68, 255);
+}
+Label#nolessons {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(90, 104, 130, 255);
+}
+Button#lesson-edit {
+  background-color: rgba(26, 34, 50, 255);
+  color: rgba(183, 196, 219, 255);
+  border-color: rgba(44, 56, 78, 255);
+  qproperty-iconColor: rgba(139, 154, 181, 255);
+  qproperty-iconColorHover: rgba(138, 165, 255, 255);
+  qproperty-iconColorChecked: rgba(138, 165, 255, 255);
+}
+Button#lesson-edit:hover {
+  background-color: rgba(34, 45, 66, 255);
+  border-color: rgba(75, 97, 150, 255);
+}
+Button#lesson-edit:pressed {
+  background-color: rgba(28, 38, 56, 255);
+}
+Button#lesson-edit:checked {
+  background-color: rgba(35, 49, 84, 255);
+  color: rgba(183, 204, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+LessonWidget[editing="no"] {
+  background-color: rgba(24, 32, 46, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+LessonWidget[editing="no"]:hover {
+  background-color: rgba(28, 37, 54, 255);
+  border-color: rgba(58, 76, 107, 255);
+}
+LessonWidget[editing="yes"] {
+  background-color: rgba(25, 34, 51, 255);
+  border-color: rgba(75, 101, 184, 255);
+}
+LessonWidget[editing="yes"]:hover {
+  background-color: rgba(29, 40, 61, 255);
+  border-color: rgba(108, 140, 255, 255);
+}
+BookmarkInput#lesson {
+  color: rgba(238, 243, 252, 255);
+  placeholder-text-color: rgba(100, 116, 139, 255);
+}
+BookmarkInput#teacher {
+  color: rgba(154, 169, 196, 255);
+  placeholder-text-color: rgba(100, 116, 139, 255);
+}
+BookmarkInput#classroom {
+  background-color: rgba(54, 40, 21, 255);
+  color: rgba(251, 191, 36, 255);
+  placeholder-text-color: rgba(180, 83, 9, 255);
+}
+BookmarkInput#classroom:hover {
+  background-color: rgba(71, 52, 26, 255);
+}
+Frame#divider {
+  background-color: rgba(38, 49, 68, 255);
+  border-color: rgba(38, 49, 68, 255);
+}
+QComboBox#lesson-parity {
+  background-color: rgba(31, 40, 58, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QComboBox#lesson-parity:hover {
+  background-color: rgba(39, 51, 74, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+QComboBox#lesson-parity QAbstractItemView {
+  background-color: rgba(25, 33, 48, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QComboBox#lesson-parity QAbstractItemView::item {
+  background-color: rgba(25, 33, 48, 255);
+  color: rgba(220, 228, 244, 255);
+}
+QComboBox#lesson-parity QAbstractItemView::item:hover,QComboBox#lesson-parity QAbstractItemView::item:selected {
+  background-color: rgba(38, 53, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+TimeRangeInput {
+  background-color: rgba(31, 40, 58, 255);
+  border-color: rgba(44, 56, 78, 255);
+}
+QTimeEdit#time-from {
+  color: rgba(220, 228, 244, 255);
+  selection-background-color: rgba(43, 60, 107, 255);
+  selection-color: rgba(238, 243, 252, 255);
+}
+QTimeEdit#time-to {
+  color: rgba(220, 228, 244, 255);
+  selection-background-color: rgba(43, 60, 107, 255);
+  selection-color: rgba(238, 243, 252, 255);
+}
+Label#separator {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(123, 139, 168, 255);
+}
+Mark {
+  background-color: rgba(31, 40, 58, 255);
+  border-color: rgba(45, 58, 80, 255);
+  qproperty-pendingColor: rgba(124, 154, 255, 255);
+  qproperty-markedColor: rgba(74, 222, 128, 255);
+  qproperty-unmarkedColor: rgba(248, 113, 113, 255);
+}
+Mark:hover {
+  background-color: rgba(39, 51, 74, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Mark:pressed {
+  background-color: rgba(28, 38, 56, 255);
+}
+Button#lesson-delete {
+  background-color: rgba(48, 26, 32, 255);
+  color: rgba(248, 113, 113, 255);
+  border-color: rgba(94, 42, 54, 255);
+}
+Button#lesson-delete:hover {
+  background-color: rgba(220, 38, 38, 255);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(239, 68, 68, 255);
+}
+Button#lesson-delete:pressed {
+  background-color: rgba(185, 28, 28, 255);
+  color: rgba(255, 255, 255, 255);
+}
+UsersControl QScrollArea {
+  background-color: rgba(17, 21, 31, 255);
+  border-color: rgba(38, 49, 68, 255);
+}
+UserCard {
+  background-color: rgba(24, 32, 46, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+UserCard:hover {
+  background-color: rgba(28, 37, 54, 255);
+  border-color: rgba(58, 76, 107, 255);
+}
+UserCard Input {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(44, 56, 78, 255);
+  placeholder-text-color: rgba(100, 116, 139, 255);
+}
+UserCard Input:hover {
+  border-color: rgba(75, 97, 150, 255);
+}
+UserCard Input:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+UserCard QComboBox {
+  background-color: rgba(30, 39, 56, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+UserCard QComboBox:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+UserCard QComboBox QAbstractItemView {
+  background-color: rgba(25, 33, 48, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+UserCard QComboBox QAbstractItemView::item {
+  background-color: rgba(25, 33, 48, 255);
+  color: rgba(220, 228, 244, 255);
+}
+UserCard QComboBox QAbstractItemView::item:hover,UserCard QComboBox QAbstractItemView::item:selected {
+  background-color: rgba(38, 53, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+GroupPicker {
+  background-color: rgba(30, 39, 56, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+GroupPicker:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+GroupPicker:pressed {
+  background-color: rgba(26, 35, 52, 255);
+}
+QMenu#group-picker {
+  background-color: rgba(25, 33, 48, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QMenu#group {
+  background-color: rgba(25, 33, 48, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QMenu#group-picker::item {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(0, 0, 0, 0);
+}
+QMenu#group-picker::item:selected {
+  background-color: rgba(38, 53, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+QMenu#group::item {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(0, 0, 0, 0);
+}
+QMenu#group::item:selected {
+  background-color: rgba(38, 53, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+UserCard CheckBox,UserCard CheckBox::indicator {
+  color: rgba(203, 213, 225, 255);
+  qproperty-iconColor: rgba(255, 255, 255, 255);
+  border-color: rgba(71, 85, 105, 255);
+}
+UserCard CheckBox:unchecked,UserCard CheckBox::indicator:unchecked {
+  background-color: rgba(20, 26, 38, 255);
+  border-color: rgba(71, 85, 105, 255);
+}
+UserCard CheckBox:unchecked:hover,UserCard CheckBox::indicator:unchecked:hover {
+  background-color: rgba(31, 42, 63, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+UserCard CheckBox:checked,UserCard CheckBox::indicator:checked {
+  background-color: rgba(91, 124, 250, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+UserCard CheckBox:checked:hover,UserCard CheckBox::indicator:checked:hover {
+  background-color: rgba(110, 139, 255, 255);
+  border-color: rgba(110, 139, 255, 255);
+}
+Button#password {
+  background-color: rgba(30, 39, 56, 255);
+  color: rgba(203, 213, 225, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+Button#password:hover {
+  background-color: rgba(38, 53, 82, 255);
+  color: rgba(183, 204, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#password:pressed {
+  background-color: rgba(28, 38, 59, 255);
+}
+Button#user-delete {
+  background-color: rgba(48, 26, 32, 255);
+  color: rgba(248, 113, 113, 255);
+  border-color: rgba(94, 42, 54, 255);
+}
+Button#user-delete:hover {
+  background-color: rgba(220, 38, 38, 255);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(239, 68, 68, 255);
+}
+Button#user-delete:pressed {
+  background-color: rgba(185, 28, 28, 255);
+  color: rgba(255, 255, 255, 255);
+}
+Button#rename-requests {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(91, 124, 250, 255), stop:1 rgba(116, 120, 255, 255), spread:pad);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#rename-requests:hover {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(110, 139, 255, 255), stop:1 rgba(131, 135, 255, 255), spread:pad);
+  border-color: rgba(110, 139, 255, 255);
+}
+Button#rename-requests:pressed {
+  background-color: rgba(74, 106, 232, 255);
+}
+Button#rename-accept {
+  background-color: rgba(21, 43, 33, 255);
+  border-color: rgba(35, 83, 61, 255);
+  qproperty-iconColor: rgba(74, 222, 128, 255);
+  qproperty-iconColorHover: rgba(134, 239, 172, 255);
+  qproperty-iconColorChecked: rgba(138, 165, 255, 255);
+}
+Button#rename-accept:hover {
+  background-color: rgba(27, 59, 44, 255);
+  border-color: rgba(34, 197, 94, 255);
+}
+Button#rename-accept:checked {
+  background-color: rgba(35, 49, 84, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+RenameRequests Button#close {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(91, 124, 250, 255), stop:1 rgba(116, 120, 255, 255), spread:pad);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+RenameRequests Button#close:hover {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(110, 139, 255, 255), stop:1 rgba(131, 135, 255, 255), spread:pad);
+}
+RenameRequests Label#no-requests {
+  color: rgba(139, 154, 181, 255);
+}
+RenameRequests Label#content {
+  color: rgba(220, 228, 244, 255);
+}
+SettingsMenu QGroupBox {
+  background-color: rgba(24, 32, 46, 255);
+  border-color: rgba(40, 52, 73, 255);
+}
+Label#weekends-header {
+  color: rgba(220, 228, 244, 255);
+}
+Label#themes-header {
+  color: rgba(220, 228, 244, 255);
+}
+Label#auth-header {
+  color: rgba(220, 228, 244, 255);
+}
+CheckBox#sunday,CheckBox#sunday::indicator {
+  color: rgba(203, 213, 225, 255);
+  qproperty-iconColor: rgba(124, 154, 255, 255);
+}
+CheckBox#saturday,CheckBox#saturday::indicator {
+  color: rgba(203, 213, 225, 255);
+  qproperty-iconColor: rgba(124, 154, 255, 255);
+}
+QComboBox#theme {
+  background-color: rgba(30, 39, 56, 255);
+  color: rgba(220, 228, 244, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QComboBox#theme:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+QComboBox#theme QAbstractItemView {
+  background-color: rgba(25, 33, 48, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+QComboBox#theme QAbstractItemView::item {
+  background-color: rgba(25, 33, 48, 255);
+  color: rgba(220, 228, 244, 255);
+}
+QComboBox#theme QAbstractItemView::item:hover,QComboBox#theme QAbstractItemView::item:selected {
+  background-color: rgba(38, 53, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+ThemePicker {
+  background-color: rgba(30, 39, 56, 255);
+  color: rgba(203, 213, 225, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+ThemePicker:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+ThemePicker:pressed {
+  background-color: rgba(26, 35, 52, 255);
+}
+QMenu#theme-picker {
+  background-color: rgba(25, 33, 48, 255);
+  border-color: rgba(49, 62, 86, 255);
+}
+CheckBox#theme-delete {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(220, 228, 244, 255);
+  qproperty-iconColor: rgba(255, 255, 255, 255);
+}
+CheckBox#theme-delete:hover {
+  background-color: rgba(38, 53, 89, 255);
+  color: rgba(183, 204, 255, 255);
+}
+CheckBox#theme-delete::indicator:unchecked {
+  background-color: rgba(20, 26, 38, 255);
+  border-color: rgba(71, 85, 105, 255);
+}
+CheckBox#theme-delete::indicator:unchecked:hover {
+  background-color: rgba(31, 42, 63, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+CheckBox#theme-delete::indicator:checked {
+  background-color: rgba(220, 38, 38, 255);
+  border-color: rgba(239, 68, 68, 255);
+}
+CheckBox#theme-delete::indicator:checked:hover {
+  background-color: rgba(239, 68, 68, 255);
+  border-color: rgba(248, 113, 113, 255);
+}
+Button#theme-add {
+  background-color: rgba(30, 42, 69, 255);
+  color: rgba(157, 182, 255, 255);
+  border-color: rgba(57, 80, 133, 255);
+}
+Button#theme-add:hover {
+  background-color: rgba(38, 54, 89, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#theme-add:pressed {
+  background-color: rgba(28, 39, 64, 255);
+}
+Input#username {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+  placeholder-text-color: rgba(100, 116, 139, 255);
+}
+Input#username:hover {
+  border-color: rgba(75, 97, 150, 255);
+}
+Input#username:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#username-send {
+  background-color: rgba(30, 42, 69, 255);
+  color: rgba(157, 182, 255, 255);
+  border-color: rgba(57, 80, 133, 255);
+}
+Button#username-send:hover {
+  background-color: rgba(38, 54, 89, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#username-send:pressed {
+  background-color: rgba(28, 39, 64, 255);
+}
+Label#username-status {
+  color: rgba(248, 113, 113, 255);
+}
+Button#logout {
+  background-color: rgba(48, 26, 32, 255);
+  color: rgba(248, 113, 113, 255);
+  border-color: rgba(94, 42, 54, 255);
+}
+Button#logout:hover {
+  background-color: rgba(220, 38, 38, 255);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(239, 68, 68, 255);
+}
+Button#logout:pressed {
+  background-color: rgba(185, 28, 28, 255);
+  color: rgba(255, 255, 255, 255);
+}
+Button#submit {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(91, 124, 250, 255), stop:1 rgba(116, 120, 255, 255), spread:pad);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#submit:hover {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(110, 139, 255, 255), stop:1 rgba(131, 135, 255, 255), spread:pad);
+  border-color: rgba(110, 139, 255, 255);
+}
+Button#submit:pressed {
+  background-color: rgba(74, 106, 232, 255);
+}
+Label#enter {
+  color: rgba(154, 169, 196, 255);
+}
+Input[right="yes"] {
+  background-color: rgba(24, 32, 46, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+  placeholder-text-color: rgba(100, 116, 139, 255);
+}
+Input[right="yes"]:focus {
+  border-color: rgba(91, 124, 250, 255);
+}
+Input[right="no"] {
+  background-color: rgba(41, 24, 32, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(239, 68, 68, 255);
+  placeholder-text-color: rgba(248, 113, 113, 255);
+}
+Input[right="no"]:focus {
+  border-color: rgba(248, 113, 113, 255);
+}
+LoginWindow Input#password {
+  background-color: rgba(24, 32, 46, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+  placeholder-text-color: rgba(100, 116, 139, 255);
+}
+LoginWindow Input#password:hover {
+  border-color: rgba(75, 97, 150, 255);
+}
+LoginWindow Input#password:focus {
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#login {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(91, 124, 250, 255), stop:1 rgba(116, 120, 255, 255), spread:pad);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#login:hover {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(110, 139, 255, 255), stop:1 rgba(131, 135, 255, 255), spread:pad);
+  border-color: rgba(110, 139, 255, 255);
+}
+Button#login:pressed {
+  background-color: rgba(74, 106, 232, 255);
+}
+Button#login:disabled {
+  background-color: rgba(35, 44, 61, 255);
+  color: rgba(90, 103, 128, 255);
+  border-color: rgba(35, 44, 61, 255);
+}
+Button#no-login {
+  background-color: rgba(26, 34, 50, 255);
+  color: rgba(203, 213, 225, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+Button#no-login:hover {
+  background-color: rgba(35, 47, 71, 255);
+  color: rgba(183, 204, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#no-login:pressed {
+  background-color: rgba(26, 35, 52, 255);
+}
+Button#server-link {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(124, 154, 255, 255);
+  border-color: rgba(0, 0, 0, 0);
+}
+Button#server-link:hover {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(157, 182, 255, 255);
+}
+Button#server-link:pressed {
+  background-color: rgba(0, 0, 0, 0);
+  color: rgba(91, 124, 250, 255);
+}
+QDialog#server-link-input Input {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+QDialog#server-link-input Input:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Confirm Input {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+Confirm Input:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+EnterPath Input {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+EnterPath Input:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+PasswordDialog Input {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+PasswordDialog Input:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+AddUserDialog Input {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+AddUserDialog Input:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+AddUserDialog Input#password {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+AddUserDialog Input#password:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+ScheduleDialog Input#name {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+ScheduleDialog Input#name:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+ScheduleDialog Input#timezone {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+ScheduleDialog Input#timezone:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+ScheduleDialog QDateEdit {
+  background-color: rgba(19, 25, 36, 255);
+  color: rgba(230, 236, 247, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+ScheduleDialog QDateEdit:hover {
+  border-color: rgba(75, 97, 150, 255);
+}
+ScheduleDialog QDateEdit:focus {
+  background-color: rgba(22, 29, 43, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Label[warn="yes"] {
+  color: rgba(248, 113, 113, 255);
+}
+Button#files {
+  background-color: rgba(30, 39, 56, 255);
+  color: rgba(203, 213, 225, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+Button#files:hover {
+  background-color: rgba(38, 50, 72, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#files:pressed {
+  background-color: rgba(26, 35, 52, 255);
+}
+Button#accept {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(91, 124, 250, 255), stop:1 rgba(116, 120, 255, 255), spread:pad);
+  color: rgba(255, 255, 255, 255);
+  border-color: rgba(91, 124, 250, 255);
+}
+Button#accept:hover {
+  background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(110, 139, 255, 255), stop:1 rgba(131, 135, 255, 255), spread:pad);
+  border-color: rgba(110, 139, 255, 255);
+}
+Button#accept:pressed {
+  background-color: rgba(74, 106, 232, 255);
+}
+Button#accept2 {
+  background-color: rgba(21, 43, 33, 255);
+  color: rgba(74, 222, 128, 255);
+  border-color: rgba(35, 83, 61, 255);
+}
+Button#accept2:hover {
+  background-color: rgba(27, 59, 44, 255);
+  border-color: rgba(34, 197, 94, 255);
+}
+Button#accept2:pressed {
+  background-color: rgba(20, 46, 34, 255);
+}
+Button#cancel {
+  background-color: rgba(28, 36, 52, 255);
+  color: rgba(154, 169, 196, 255);
+  border-color: rgba(47, 60, 84, 255);
+}
+Button#cancel:hover {
+  background-color: rgba(36, 46, 66, 255);
+  color: rgba(226, 232, 245, 255);
+  border-color: rgba(71, 85, 105, 255);
+}
+Button#cancel:pressed {
+  background-color: rgba(23, 30, 43, 255);
+}
+QScrollBar {
+  background-color: rgba(0, 0, 0, 0);
+  border-color: rgba(0, 0, 0, 0);
+}
+QScrollBar::handle {
+  background-color: rgba(59, 74, 102, 204);
+  border-color: rgba(0, 0, 0, 0);
+}
+QScrollBar::handle:hover {
+  background-color: rgba(84, 105, 143, 230);
+}
+QScrollBar::handle:pressed {
+  background-color: rgba(108, 140, 255, 255);
+}
+QAbstractScrollArea::corner {
+  background-color: rgba(0, 0, 0, 0);
+  border-color: rgba(0, 0, 0, 0);
+}

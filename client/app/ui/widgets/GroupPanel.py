@@ -81,7 +81,6 @@ class Confirm(QDialog):
         parent: QWidget | None = None
     ):
         super().__init__(parent)
-        self.setObjectName("confirm")
         self.setWindowTitle(title)
 
         self.group_name = init_text.strip()
@@ -111,14 +110,13 @@ class Confirm(QDialog):
 class ConfirmDelete(QDialog):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setObjectName("confirm-delete")
         self.setWindowTitle("Подтверждение")
 
         VBox(
             Label("Вы действительно хотите удалить выбранную группу?",
                   "group-delete"),
-            Button("Нет", lambda _: self.reject(), "dialog-cancel"),
-            Button("Да", lambda _: self.accept(), "dialog-accept"),
+            Button("Нет", lambda _: self.reject(), "decline"),
+            Button("Да", lambda _: self.accept(), "accept"),
             parent=self,
             stretches=[0, (1, 0)],
         ).align(Qt.AlignmentFlag.AlignCenter).setContentsMargins(

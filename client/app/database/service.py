@@ -46,10 +46,12 @@ class ScheduleService(QObject):
         self._push_map: dict[tuple[str, str], bool] = {}
         self._push_versions: dict[str, int] = {}
         self._push_errors: list[str] = []
+        self._push_non_conflict_errors: list[str] = []
         self._push_conflicts: list[SyncConflict] = []
         self._push_retries: dict[tuple[str, str], int] = {}
         self._push_auth_failed = False
         self._push_workers_last = 0
+        self.last_push_conflicts_only = False
 
     def is_pushing(self) -> bool:
         return self._push_context is not None
@@ -423,9 +425,11 @@ class ScheduleService(QObject):
             self._push_map = {}
             self._push_versions = {}
             self._push_errors = []
+            self._push_non_conflict_errors = []
             self._push_conflicts = []
             self._push_retries = {}
             self._push_auth_failed = False
+            self.last_push_conflicts_only = False
             self._push_workers_last = len(jobs)
 
             for key, is_delete, dirty_lesson_ids, worker in jobs:
@@ -444,10 +448,12 @@ class ScheduleService(QObject):
             self._push_context = None
             self._push_versions.clear()
             self._push_errors.clear()
+            self._push_non_conflict_errors.clear()
             self._push_conflicts.clear()
             self._push_retries.clear()
             self._push_auth_failed = False
             self._push_workers_last = 0
+            self.last_push_conflicts_only = False
             self.syncFinished.emit(False, str(e))
 
     @staticmethod
@@ -516,6 +522,7 @@ class ScheduleService(QObject):
                     )
         except Exception as e:
             self._push_errors.append(str(e))
+            self._push_non_conflict_errors.append(str(e))
         finally:
             if self._push_context is not None:
                 self._push_context.pop(group_id, None)
@@ -545,6 +552,7 @@ class ScheduleService(QObject):
             self._push_auth_failed = True
         message, _ = parse_error(error)
         self._push_errors.append(message)
+        self._push_non_conflict_errors.append(message)
         self._finish_push_if_done()
 
     def _handle_push_conflict(
@@ -557,6 +565,23 @@ class ScheduleService(QObject):
         """
         schedule_id, group_id = key
         group = self.groups.get(group_id)
+        if error.get("duplicate_name"):
+            self._push_workers_last -= 1
+            if self._push_context is not None:
+                self._push_context.pop(group_id, None)
+            self._push_map.pop(key, None)
+            name_label = error.get("current_name") or (
+                group.name if group is not None else group_id
+            )
+            msg = (
+                f"Группа «{name_label}» уже существует в этом расписании. "
+                "Переименуйте её или обновите расписание."
+            )
+            self._push_errors.append(msg)
+            self._push_non_conflict_errors.append(msg)
+            self._finish_push_if_done()
+            return True
+
         if error.get("deleted"):
             # Group was deleted on the server while this admin edited it.
             # Keep local edits intact (version=0, dirty=1) and alert the admin.
@@ -576,6 +601,10 @@ class ScheduleService(QObject):
                         entity_id=group_id,
                         name=group.name,
                         server_payload={"id": group_id, "deleted": True},
+                        schedule_id=schedule_id,
+                        group_id=group_id,
+                        local_payload={"id": group_id, "name": group.name},
+                        kind="edit_vs_delete",
                     )
                 )
             self._push_workers_last -= 1
@@ -584,8 +613,7 @@ class ScheduleService(QObject):
             self._push_map.pop(key, None)
             self._push_errors.append(
                 "Группа была удалена другим администратором на сервере. "
-                "Ваши локальные изменения сохранены — нажмите «Сохранить» ещё раз, "
-                "чтобы воссоздать группу, или обновите расписание."
+                "Выберите в окне конфликтов, воссоздать её или принять удаление."
             )
             self.groupsChanged.emit(schedule_id)
             self._finish_push_if_done()
@@ -605,7 +633,9 @@ class ScheduleService(QObject):
             if self._push_context is not None:
                 self._push_context.pop(group_id, None)
             self._push_map.pop(key, None)
-            self._push_errors.append(f"Ошибка слияния изменений: {e}")
+            msg = f"Ошибка слияния изменений: {e}"
+            self._push_errors.append(msg)
+            self._push_non_conflict_errors.append(msg)
             self._finish_push_if_done()
             return True
 
@@ -649,29 +679,188 @@ class ScheduleService(QObject):
         if merge_result.conflicts:
             self._push_errors.append(
                 "Обнаружен конфликт одновременного редактирования с другим администратором. "
-                "Неконфликтующие изменения объединены, ваши правки сохранены локально."
+                "Неконфликтующие изменения объединены."
             )
         else:
             message, _ = parse_error(error)
             self._push_errors.append(message)
+            self._push_non_conflict_errors.append(message)
         self._finish_push_if_done()
         return True
+
+    def resolve_conflicts(
+        self, resolutions: list[tuple[SyncConflict, str]]
+    ) -> bool:
+        """Apply per-conflict user choices ('local' or 'server').
+
+        Returns True if any server schedule still has unsynced local changes.
+        """
+        affected_schedules: set[str] = set()
+        affected_groups: set[str] = set()
+
+        for conflict, choice in resolutions:
+            if choice not in {"local", "server"}:
+                continue
+            schedule_id = conflict.schedule_id
+            group_id = conflict.group_id or (
+                conflict.entity_id if conflict.entity_type == "group" else ""
+            )
+            if not schedule_id and group_id:
+                row = self._conn.execute(
+                    "SELECT schedule_id FROM groups WHERE id=?", (group_id,)
+                ).fetchone()
+                if row is not None:
+                    schedule_id = str(row["schedule_id"])
+            if schedule_id:
+                affected_schedules.add(schedule_id)
+
+            if conflict.entity_type == "group":
+                gid = conflict.entity_id
+                if choice == "server":
+                    if conflict.server_payload.get("deleted"):
+                        self._conn.execute("DELETE FROM groups WHERE id=?", (gid,))
+                    else:
+                        server_name = str(conflict.server_payload.get("name", ""))
+                        self._conn.execute(
+                            "UPDATE groups SET name=?, dirty=0, deleted=0 WHERE id=?",
+                            (server_name, gid),
+                        )
+                else:
+                    if conflict.kind == "delete_vs_edit":
+                        server_ver = conflict.server_payload.get("version")
+                        if server_ver is not None:
+                            self._conn.execute(
+                                "UPDATE groups SET deleted=1, dirty=1, version=? WHERE id=?",
+                                (int(server_ver), gid),
+                            )
+                        else:
+                            self._conn.execute(
+                                "UPDATE groups SET deleted=1, dirty=1 WHERE id=?",
+                                (gid,),
+                            )
+                    elif conflict.server_payload.get("deleted"):
+                        self._conn.execute(
+                            "UPDATE groups SET version=0, dirty=1, deleted=0 WHERE id=?",
+                            (gid,),
+                        )
+                        self._conn.execute(
+                            """UPDATE lessons
+                               SET server_id=NULL, base_version=0, dirty=1
+                               WHERE group_id=? AND deleted=0""",
+                            (gid,),
+                        )
+                    else:
+                        self._conn.execute(
+                            "UPDATE groups SET dirty=1, deleted=0 WHERE id=?",
+                            (gid,),
+                        )
+
+            elif conflict.entity_type == "lesson":
+                lid = conflict.entity_id
+                if not group_id:
+                    row = self._conn.execute(
+                        "SELECT group_id FROM lessons WHERE id=?", (lid,)
+                    ).fetchone()
+                    if row is not None:
+                        group_id = str(row["group_id"])
+                if group_id:
+                    affected_groups.add(group_id)
+
+                if choice == "server":
+                    if conflict.server_payload.get("deleted"):
+                        self._conn.execute("DELETE FROM lessons WHERE id=?", (lid,))
+                    else:
+                        sp = conflict.server_payload
+                        server_id = str(sp.get("server_id") or sp.get("id") or lid)
+                        server_ver = int(sp.get("version", 0))
+                        day_of_week = sp.get("day_of_week")
+                        if day_of_week is None:
+                            row = self._conn.execute(
+                                "SELECT day_of_week FROM lessons WHERE id=?", (lid,)
+                            ).fetchone()
+                            day_of_week = (
+                                row["day_of_week"] if row is not None else "monday"
+                            )
+                        self._conn.execute(
+                            """UPDATE lessons SET
+                               server_id=?, day_of_week=?, week_parity=?,
+                               subject=?, classroom=?, from_time=?, to_time=?,
+                               teacher=?, base_version=?, dirty=0, deleted=0
+                               WHERE id=?""",
+                            (
+                                server_id,
+                                str(day_of_week),
+                                str(sp.get("week_parity", "all")),
+                                str(sp.get("subject", "")),
+                                sp.get("classroom"),
+                                str(sp.get("from_time", "00:00")),
+                                str(sp.get("to_time", "01:00")),
+                                sp.get("teacher"),
+                                server_ver,
+                                lid,
+                            ),
+                        )
+                else:
+                    if conflict.kind == "delete_vs_edit":
+                        server_ver = int(conflict.server_payload.get("version", 0))
+                        self._conn.execute(
+                            """UPDATE lessons
+                               SET deleted=1, dirty=1, base_version=?
+                               WHERE id=?""",
+                            (server_ver, lid),
+                        )
+                    elif conflict.server_payload.get("deleted"):
+                        self._conn.execute(
+                            """UPDATE lessons
+                               SET server_id=NULL, dirty=1, deleted=0
+                               WHERE id=?""",
+                            (lid,),
+                        )
+                    else:
+                        self._conn.execute(
+                            "UPDATE lessons SET dirty=1, deleted=0 WHERE id=?",
+                            (lid,),
+                        )
+
+        for gid in affected_groups:
+            group = self.groups.get(gid)
+            if group is not None and not group.deleted:
+                row = self._conn.execute(
+                    """SELECT 1 FROM lessons
+                       WHERE group_id=? AND deleted=0 AND week_parity<>'all'
+                       LIMIT 1""",
+                    (gid,),
+                ).fetchone()
+                self._conn.execute(
+                    "UPDATE groups SET has_week_parity=? WHERE id=?",
+                    (int(row is not None), gid),
+                )
+
+        self._conn.commit()
+
+        for sid in affected_schedules:
+            if not self._has_dirty_groups_in_schedule(sid):
+                self.schedules.mark_synced(sid)
+            self.groupsChanged.emit(sid)
+
+        return self.has_any_unsynced()
 
     def _finish_push_if_done(self) -> None:
         if self._push_workers_last > 0:
             return
         errors = list(self._push_errors)
+        non_conflict_errors = list(self._push_non_conflict_errors)
         conflicts = list(self._push_conflicts)
         auth_failed = self._push_auth_failed
+        self.last_push_conflicts_only = bool(conflicts) and not non_conflict_errors
         self._push_context = None
         self._push_versions.clear()
         self._push_errors.clear()
+        self._push_non_conflict_errors.clear()
         self._push_conflicts.clear()
         self._push_retries.clear()
         self._push_auth_failed = False
         self._push_workers_last = 0
-        if conflicts:
-            self.conflictsDetected.emit(conflicts)
         if errors:
             message = "\n".join(errors)
             self.syncFinished.emit(False, message)
@@ -679,6 +868,8 @@ class ScheduleService(QObject):
                 self.authenticationFailed.emit(message)
         else:
             self.syncFinished.emit(True, "Изменения сохранены на сервере.")
+        if conflicts:
+            self.conflictsDetected.emit(conflicts)
 
     def _group_payload(self, schedule_id: str, group_id: str) -> dict[str, Any]:
         """Return a complete server Group document, omitting local deletions."""

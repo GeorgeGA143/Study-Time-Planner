@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from input_util import ask
+
 ROOT_DIR = Path(__file__).resolve().parent
 CLIENT_DIR = ROOT_DIR / "client"
 CLIENT_ENTRY = CLIENT_DIR / "main.py"
@@ -41,35 +43,6 @@ def _server_python() -> Path:
         or _venv_python(ROOT_DIR)
         or Path(sys.executable)
     )
-
-
-def _ask_yes_no(prompt: str, default: bool = False) -> bool:
-    hint = "[Y/n]" if default else "[y/N]"
-    while True:
-        answer = input(f"{prompt} {hint}: ").strip().lower()
-        if not answer:
-            return default
-        if answer in ("y", "yes", "д", "да"):
-            return True
-        if answer in ("n", "no", "н", "нет"):
-            return False
-        print("Введите y (да) или n (нет).")
-
-
-def _ask_client_action() -> str:
-    print("Клиент:")
-    print("  1. Скомпилировать")
-    print("  2. Запустить")
-    print("  3. Отмена")
-    while True:
-        answer = input("Выберите действие для клиента [1/2/3] (по умолчанию 3): ").strip().lower()
-        if answer in ("", "3", "c", "cancel", "о", "отмена"):
-            return "cancel"
-        if answer in ("1", "b", "build", "compile", "к", "компилировать", "скомпилировать"):
-            return "compile"
-        if answer in ("2", "r", "run", "start", "launch", "з", "запустить"):
-            return "run"
-        print("Введите 1 (компилировать), 2 (запустить) или 3 (отмена).")
 
 
 def _has_module(python: Path, module_name: str) -> bool:
@@ -183,13 +156,18 @@ def launch_server(server_args: list[str]) -> int:
 def main(argv: list[str] | None = None) -> int:
     extra_args = list(sys.argv[1:] if argv is None else argv)
     try:
-        client_action = _ask_client_action()
-        if client_action == "compile":
+        client_action = ask(
+            "Что сделать с клиентом?",
+            ("  1. Скомпилировать",
+            "  2. Запустить",
+            "  3. Ничего")
+        )
+        if client_action == 0:
             compile_client()
-        elif client_action == "run":
+        elif client_action == 1:
             return launch_client()
 
-        if _ask_yes_no("Запустить сервер?", default=False):
+        if not ask("Запустить сервер?", ("  1. Да", "  2. Нет")):
             return launch_server(extra_args)
     except (KeyboardInterrupt, EOFError):
         print("\nОперация отменена.")

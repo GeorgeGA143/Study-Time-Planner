@@ -1,0 +1,1981 @@
+# ==============================================================================
+# Standard Theme for Study Time Planner
+# Clean Nordic Slate & Indigo (Light + Dark)
+# ==============================================================================
+
+light
+
+# --- База ---
+@all
+bg: #f3f6fb
+text: #18202c
+border: #00000000
+select-bg: #dbe4ff
+select: #1e3a8a
+
+@all-texts
+bg: #00000000
+text: #18202c
+placeholder: #8a97ab
+select-bg: #dbe4ff
+select: #1e3a8a
+
+@all-buttons
+bg: #ffffff
+text: #1e293b
+border: #d5dde9
+icon: #475569
+icon-hover: #3b5bdb
+icon-checked: #3b5bdb
+icon-disabled: #94a3b8
+
+@all-buttons:hover
+bg: #f0f4fc
+border: #9db2f7
+
+@all-buttons:pressed
+bg: #e2eafb
+border: #4f6df5
+
+@all-buttons:disabled
+bg: #eef2f7
+text: #94a3b8
+border: #e2e8f0
+
+# --- Окна и диалоги ---
+@main-window
+bg: #f3f6fb
+
+@login-window
+bg: #f3f6fb
+
+@dialogs
+bg: #ffffff
+
+@settings
+bg: #f3f6fb
+
+@message-widget
+bg: #ffffff
+
+@message-text
+bg: #00000000
+text: #1e293b
+
+@message-btn
+bg: #ffffff
+text: #1e293b
+border: #cbd5e1
+
+@message-btn:hover
+bg: #eef2ff
+border: #4f6df5
+
+@message-btn:pressed
+bg: #dde5ff
+
+# --- Верхняя панель ---
+@top
+bg: linear(to-right, #ffffff, #f8faff)
+border: #dce4f0
+
+@greeting
+bg: #00000000
+text: #131b2e
+
+@parity
+bg: #f8fafd
+text: #1e293b
+border: #cbd5e1
+
+@parity-hover
+bg: #eef3fd
+border: #4f6df5
+
+@parity-list
+bg: #ffffff
+border: #cbd5e1
+
+@parity-elem
+bg: #ffffff
+text: #1e293b
+
+@parity-elem-focus
+bg: #e8eeff
+text: #2f49c8
+
+@refresh-btn
+bg: #f8fafd
+border: #d5dde9
+icon: #475569
+icon-hover: #3b5bdb
+icon-disabled: #94a3b8
+
+@refresh-btn:hover
+bg: #eef3fd
+border: #4f6df5
+
+@refresh-btn:pressed
+bg: #dde7fc
+
+@save-btn
+bg: #f8fafd
+border: #d5dde9
+icon: #16a34a
+icon-hover: #15803d
+icon-disabled: #94a3b8
+
+@save-btn-hover
+bg: #ecfdf3
+border: #4ade80
+
+@save-btn-click
+bg: #dcfce7
+
+@mode-btn
+bg: #f8fafd
+border: #d5dde9
+icon: #d97706
+icon-hover: #b45309
+icon-checked: #4f6df5
+
+@mode-btn-hover
+bg: #fffbeb
+border: #f59e0b
+
+@mode-btn-click
+bg: #fef3c7
+
+@mode-btn-check
+bg: #eef2ff
+border: #9db2f7
+
+@settings-btn
+bg: #f8fafd
+border: #d5dde9
+icon: #475569
+icon-hover: #3b5bdb
+
+@settings-btn-hover
+bg: #eef3fd
+border: #4f6df5
+
+@settings-btn-click
+bg: #dde7fc
+
+# --- Вкладки и списки ---
+@tab-bars
+bg: #00000000
+
+@tabs
+bg: #e9eff8
+text: #475569
+border: #d5dde9
+
+@tabs-hover
+bg: #dfe7f5
+text: #1e293b
+
+@tabs-select
+bg: #ffffff
+text: #3b5bdb
+border: #cbd5e1
+
+@schedule
+bg: #e9eff8
+text: #475569
+border: #d5dde9
+
+@schedule-hover
+bg: #dfe7f5
+text: #1e293b
+
+@schedule-select
+bg: #ffffff
+text: #3b5bdb
+border: #cbd5e1
+
+@day
+bg: #e9eff8
+text: #475569
+border: #d5dde9
+
+@day-hover
+bg: #dfe7f5
+text: #1e293b
+
+@day-select
+bg: #ffffff
+text: #3b5bdb
+border: #cbd5e1
+
+@left-list
+bg: #ffffff
+text: #1e293b
+border: #d5dde9
+
+@group-list
+bg: #ffffff
+border: #d5dde9
+
+@schedule-list
+bg: #ffffff
+border: #d5dde9
+
+@group
+bg: #00000000
+text: #334155
+
+@group-hover
+bg: #f0f4fc
+text: #1e293b
+
+@group-select
+bg: #e6edff
+text: #2f49c8
+
+@owner-header
+bg: #e9eff8
+text: #1e293b
+border: #d5dde9
+
+@owner-schedules-header
+bg: #e9eff8
+text: #1e293b
+border: #d5dde9
+
+@users-data-header
+bg: #e9eff8
+text: #1e293b
+border: #d5dde9
+
+# --- Панели управления группами / расписаниями ---
+@add
+bg: #f0fdf4
+border: #86efac
+icon: #16a34a
+icon-hover: #15803d
+
+@add-hover
+bg: #dcfce7
+border: #22c55e
+
+@add-click
+bg: #bbf7d0
+
+@rename
+bg: #eff6ff
+border: #93c5fd
+icon: #2563eb
+icon-hover: #1d4ed8
+
+@rename-hover
+bg: #dbeafe
+border: #3b82f6
+
+@rename-click
+bg: #bfdbfe
+
+@delete
+bg: #fef2f2
+border: #fca5a5
+icon: #dc2626
+icon-hover: #b91c1c
+
+@delete-hover
+bg: #fee2e2
+border: #ef4444
+
+@delete-click
+bg: #fecaca
+
+@big-add
+bg: #ecfdf3
+text: #15803d
+border: #86efac
+icon: #16a34a
+icon-hover: #15803d
+
+@big-add-hover
+bg: #dcfce7
+border: #22c55e
+
+@big-add-click
+bg: #bbf7d0
+
+# --- Список занятий и карточки уроков ---
+@lessons
+bg: #f3f6fb
+border: #d5dde9
+
+@no-lessons
+bg: #00000000
+text: #94a3b8
+
+@edit-mode
+bg: #ffffff
+text: #334155
+border: #cbd5e1
+icon: #64748b
+icon-hover: #3b5bdb
+icon-checked: #3b5bdb
+
+@edit-mode-hover
+bg: #eef3fd
+border: #93c5fd
+
+@edit-mode-click
+bg: #dbeafe
+
+@edit-mode-check
+bg: #e6edff
+text: #2f49c8
+border: #4f6df5
+
+@lesson
+bg: #ffffff
+border: #dce4f0
+
+@lesson-hover
+bg: #fcfdff
+border: #b8c7e0
+
+@lesson-edit
+bg: #ffffff
+border: #7c96f7
+
+@lesson-edit-hover
+bg: #fbfcff
+border: #4f6df5
+
+@lesson-name
+text: #0f172a
+placeholder: #94a3b8
+
+@teacher
+text: #475569
+placeholder: #94a3b8
+
+@classroom
+bg: #fef3c7
+text: #b45309
+placeholder: #d97706
+
+@classroom-hover
+bg: #fde68a
+
+@divider
+bg: #e2e8f0
+border: #e2e8f0
+
+@set-parity
+bg: #f8fafd
+text: #334155
+border: #cbd5e1
+
+@set-parity-hover
+bg: #eef3fd
+border: #4f6df5
+
+@set-parity-list
+bg: #ffffff
+border: #cbd5e1
+
+@set-parity-elem
+bg: #ffffff
+text: #1e293b
+
+@set-parity-elem-focus
+bg: #e6edff
+text: #2f49c8
+
+@time
+bg: #eef2f8
+border: #dce4f0
+
+@from-time
+text: #1e293b
+select-bg: #dbe4ff
+select: #1e3a8a
+
+@to-time
+text: #1e293b
+select-bg: #dbe4ff
+select: #1e3a8a
+
+@time-separator
+bg: #00000000
+text: #64748b
+
+@mark
+bg: #f8fafd
+border: #dce4f0
+pending: #4f6df5
+marked: #16a34a
+unmarked: #dc2626
+
+@mark-hover
+bg: #eef3fd
+border: #9db2f7
+
+@mark-click
+bg: #dde7fc
+
+@lesson-delete
+bg: #fef2f2
+text: #dc2626
+border: #fca5a5
+
+@lesson-delete-hover
+bg: #ef4444
+text: #ffffff
+border: #dc2626
+
+@lesson-delete-click
+bg: #dc2626
+text: #ffffff
+
+# --- Панель пользователей (Owner) ---
+@users-data
+bg: #f3f6fb
+border: #d5dde9
+
+@user-card
+bg: #ffffff
+border: #dce4f0
+
+@user-card-hover
+bg: #fcfdff
+border: #b8c7e0
+
+@user-name
+bg: #f8fafd
+text: #18202c
+border: #d5dde9
+placeholder: #94a3b8
+
+@user-name-hover
+border: #9db2f7
+
+@user-name:focus
+bg: #ffffff
+border: #4f6df5
+
+@user-roles
+bg: #f8fafd
+text: #1e293b
+border: #d5dde9
+
+@user-roles-hover
+bg: #eef3fd
+border: #4f6df5
+
+@user-roles-list
+bg: #ffffff
+border: #cbd5e1
+
+@user-role
+bg: #ffffff
+text: #1e293b
+
+@user-role-focus
+bg: #e6edff
+text: #2f49c8
+
+@group-picker-btn
+bg: #f8fafd
+text: #1e293b
+border: #d5dde9
+
+@group-picker-btn-hover
+bg: #eef3fd
+border: #4f6df5
+
+@group-picker-btn-click
+bg: #dde7fc
+
+@group-picker
+bg: #ffffff
+border: #cbd5e1
+
+@group-menu
+bg: #ffffff
+border: #cbd5e1
+
+@schedule-pick
+bg: #00000000
+text: #1e293b
+border: #00000000
+
+@schedule-pick-hover
+bg: #e6edff
+text: #2f49c8
+
+@group-pick
+bg: #00000000
+text: #1e293b
+border: #00000000
+
+@group-pick-hover
+bg: #e6edff
+text: #2f49c8
+
+@user-activity
+text: #334155
+icon: #ffffff
+border: #94a3b8
+
+@user-activity-unchecked
+bg: #ffffff
+border: #94a3b8
+
+@user-activity-unchecked-hover
+bg: #eef3fd
+border: #4f6df5
+
+@user-activity-checked
+bg: #4f6df5
+border: #4f6df5
+
+@user-activity-checked-hover
+bg: #3f5de5
+border: #3f5de5
+
+@change-password-btn
+bg: #f8fafd
+text: #334155
+border: #cbd5e1
+
+@change-password-btn-hover
+bg: #eef3fd
+text: #2f49c8
+border: #4f6df5
+
+@change-password-btn-click
+bg: #dde7fc
+
+@user-delete-btn
+bg: #fef2f2
+text: #dc2626
+border: #fca5a5
+
+@user-delete-btn-hover
+bg: #ef4444
+text: #ffffff
+border: #dc2626
+
+@user-delete-btn-click
+bg: #dc2626
+text: #ffffff
+
+@requests
+bg: linear(to-right, #4f6df5, #6366f1)
+text: #ffffff
+border: #4f6df5
+
+@requests-hover
+bg: linear(to-right, #3f5de5, #4f46e5)
+border: #3f5de5
+
+@requests-click
+bg: #344fd4
+
+@request-accept
+bg: #ecfdf3
+border: #86efac
+icon: #16a34a
+icon-hover: #15803d
+icon-checked: #2563eb
+
+@request-accept-hover
+bg: #dcfce7
+border: #22c55e
+
+@request-accept:checked
+bg: #e6edff
+border: #4f6df5
+
+@requests-close
+bg: linear(to-right, #4f6df5, #6366f1)
+text: #ffffff
+border: #4f6df5
+
+@requests-close-hover
+bg: linear(to-right, #3f5de5, #4f46e5)
+
+@no-requests
+text: #64748b
+
+@request-content
+text: #1e293b
+
+# --- Меню настроек ---
+@settings-group
+bg: #ffffff
+border: #dce4f0
+
+@weekends-header
+text: #1e293b
+
+@themes-header
+text: #1e293b
+
+@account-header
+text: #1e293b
+
+@sunday
+text: #334155
+icon: #4f6df5
+
+@saturday
+text: #334155
+icon: #4f6df5
+
+@theme-select
+bg: #f8fafd
+text: #1e293b
+border: #cbd5e1
+
+@theme-select-hover
+bg: #eef3fd
+border: #4f6df5
+
+@theme-select-list
+bg: #ffffff
+border: #cbd5e1
+
+@theme-select-elem
+bg: #ffffff
+text: #1e293b
+
+@theme-select-elem-focus
+bg: #e6edff
+text: #2f49c8
+
+@delete-themes
+bg: #f8fafd
+text: #334155
+border: #cbd5e1
+
+@delete-themes-hover
+bg: #eef3fd
+border: #4f6df5
+
+@delete-themes-click
+bg: #dde7fc
+
+@theme-picker
+bg: #ffffff
+border: #cbd5e1
+
+@theme-pick
+bg: #00000000
+text: #1e293b
+icon: #ffffff
+
+@theme-pick-hover
+bg: #eef3fd
+text: #2f49c8
+
+@theme-delete-select-unchecked
+bg: #ffffff
+border: #94a3b8
+
+@theme-delete-select-unchecked-hover
+bg: #eef3fd
+border: #4f6df5
+
+@theme-delete-select-checked
+bg: #ef4444
+border: #dc2626
+
+@theme-delete-select-checked-hover
+bg: #dc2626
+border: #b91c1c
+
+@add-theme
+bg: #eef3fd
+text: #2f49c8
+border: #9db2f7
+
+@add-theme-hover
+bg: #dfe9fe
+border: #4f6df5
+
+@add-theme-click
+bg: #cfddfd
+
+@username
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+placeholder: #94a3b8
+
+@username-hover
+border: #9db2f7
+
+@username:focus
+bg: #ffffff
+border: #4f6df5
+
+@username-send
+bg: #eef3fd
+text: #2f49c8
+border: #9db2f7
+
+@username-send-hover
+bg: #dfe9fe
+border: #4f6df5
+
+@username-send-click
+bg: #cfddfd
+
+@username-status
+text: #dc2626
+
+@logout-btn
+bg: #fef2f2
+text: #dc2626
+border: #fca5a5
+
+@logout-btn-hover
+bg: #ef4444
+text: #ffffff
+border: #dc2626
+
+@logout-btn-click
+bg: #dc2626
+text: #ffffff
+
+@submit-btn
+bg: linear(to-right, #4f6df5, #6366f1)
+text: #ffffff
+border: #4f6df5
+
+@submit-btn-hover
+bg: linear(to-right, #3f5de5, #4f46e5)
+border: #3f5de5
+
+@submit-btn-click
+bg: #344fd4
+
+# --- Окно входа и поля диалогов ---
+@login-message
+text: #475569
+
+@right-input
+bg: #ffffff
+text: #18202c
+border: #cbd5e1
+placeholder: #94a3b8
+
+@right-input:focus
+border: #4f6df5
+
+@wrong-input
+bg: #fff5f5
+text: #18202c
+border: #ef4444
+placeholder: #f87171
+
+@wrong-input:focus
+border: #dc2626
+
+@password
+bg: #ffffff
+text: #18202c
+border: #cbd5e1
+placeholder: #94a3b8
+
+@password-hover
+border: #9db2f7
+
+@password:focus
+border: #4f6df5
+
+@login-btn
+bg: linear(to-right, #4f6df5, #6366f1)
+text: #ffffff
+border: #4f6df5
+
+@login-btn-hover
+bg: linear(to-right, #3f5de5, #4f46e5)
+border: #3f5de5
+
+@login-btn-click
+bg: #344fd4
+
+@login-btn:disabled
+bg: #cbd5e1
+text: #64748b
+border: #cbd5e1
+
+@guest-btn
+bg: #ffffff
+text: #334155
+border: #cbd5e1
+
+@guest-btn-hover
+bg: #eef3fd
+text: #2f49c8
+border: #4f6df5
+
+@guest-btn-click
+bg: #dde7fc
+
+@server-link
+bg: #00000000
+text: #4f6df5
+border: #00000000
+
+@server-link-hover
+bg: #00000000
+text: #344fd4
+
+@server-link-click
+bg: #00000000
+text: #1e3a8a
+
+@server-connect-input
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@server-connect-input:focus
+bg: #ffffff
+border: #4f6df5
+
+@confirm-name-input
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@confirm-name-input:focus
+bg: #ffffff
+border: #4f6df5
+
+@path-text-line
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@path-text-line:focus
+bg: #ffffff
+border: #4f6df5
+
+@new-password
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@new-password:focus
+bg: #ffffff
+border: #4f6df5
+
+@new-user-name
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@new-user-name:focus
+bg: #ffffff
+border: #4f6df5
+
+@password-input
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@password-input:focus
+bg: #ffffff
+border: #4f6df5
+
+@schedule-name
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@schedule-name:focus
+bg: #ffffff
+border: #4f6df5
+
+@schedule-timezone
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@schedule-timezone:focus
+bg: #ffffff
+border: #4f6df5
+
+@semester-start
+bg: #f8fafd
+text: #18202c
+border: #cbd5e1
+
+@semester-start-hover
+border: #9db2f7
+
+@semester-start:focus
+bg: #ffffff
+border: #4f6df5
+
+@warning
+text: #dc2626
+
+@view-files
+bg: #f8fafd
+text: #334155
+border: #cbd5e1
+
+@view-files-hover
+bg: #eef3fd
+border: #4f6df5
+
+@view-files-click
+bg: #dde7fc
+
+@accept
+bg: linear(to-right, #4f6df5, #6366f1)
+text: #ffffff
+border: #4f6df5
+
+@accept-hover
+bg: linear(to-right, #3f5de5, #4f46e5)
+border: #3f5de5
+
+@accept-click
+bg: #344fd4
+
+@accept2
+bg: #ecfdf3
+text: #15803d
+border: #86efac
+
+@accept2-hover
+bg: #dcfce7
+border: #22c55e
+
+@accept2-click
+bg: #bbf7d0
+
+@cancel
+bg: #ffffff
+text: #475569
+border: #cbd5e1
+
+@cancel-hover
+bg: #f1f5f9
+text: #1e293b
+border: #94a3b8
+
+@cancel-click
+bg: #e2e8f0
+
+# --- Скроллбары ---
+@scrollbar
+bg: #00000000
+border: #00000000
+
+@scrollbar-handle
+bg: #cbd5e1cc
+border: #00000000
+
+@scrollbar-handle-hover
+bg: #94a3b8e6
+
+@scrollbar-handle-click
+bg: #64748b
+
+@scrollbar-corner
+bg: #00000000
+border: #00000000
+
+
+dark
+
+# --- База ---
+@all
+bg: #11151f
+text: #e6ecf7
+border: #00000000
+select-bg: #2b3c6b
+select: #e6ecf7
+
+@all-texts
+bg: #00000000
+text: #e6ecf7
+placeholder: #6b7a96
+select-bg: #2b3c6b
+select: #e6ecf7
+
+@all-buttons
+bg: #1c2434
+text: #e2e8f5
+border: #2c384e
+icon: #9aa9c4
+icon-hover: #7c9aff
+icon-checked: #7c9aff
+icon-disabled: #4e5b73
+
+@all-buttons:hover
+bg: #242e42
+border: #4b6196
+
+@all-buttons:pressed
+bg: #182030
+border: #5b7cfa
+
+@all-buttons:disabled
+bg: #161c28
+text: #5a6780
+border: #232c3d
+
+# --- Окна и диалоги ---
+@main-window
+bg: #11151f
+
+@login-window
+bg: #11151f
+
+@dialogs
+bg: #181f2d
+
+@settings
+bg: #11151f
+
+@message-widget
+bg: #181f2d
+
+@message-text
+bg: #00000000
+text: #e6ecf7
+
+@message-btn
+bg: #1f283a
+text: #e2e8f5
+border: #313e56
+
+@message-btn:hover
+bg: #28354e
+border: #5b7cfa
+
+@message-btn:pressed
+bg: #1a2334
+
+# --- Верхняя панель ---
+@top
+bg: linear(to-right, #181f2e, #1d2638)
+border: #283449
+
+@greeting
+bg: #00000000
+text: #f1f5fc
+
+@parity
+bg: #1e2738
+text: #e2e8f5
+border: #313e56
+
+@parity-hover
+bg: #263248
+border: #5b7cfa
+
+@parity-list
+bg: #192130
+border: #313e56
+
+@parity-elem
+bg: #192130
+text: #dce4f4
+
+@parity-elem-focus
+bg: #263559
+text: #b7ccff
+
+@refresh-btn
+bg: #1e2738
+border: #2d3a50
+icon: #9aa9c4
+icon-hover: #7c9aff
+icon-disabled: #4e5b73
+
+@refresh-btn:hover
+bg: #263248
+border: #5b7cfa
+
+@refresh-btn:pressed
+bg: #1c2638
+
+@save-btn
+bg: #1e2738
+border: #2d3a50
+icon: #4ade80
+icon-hover: #86efac
+icon-disabled: #4e5b73
+
+@save-btn-hover
+bg: #163024
+border: #22c55e
+
+@save-btn-click
+bg: #13291f
+
+@mode-btn
+bg: #1e2738
+border: #2d3a50
+icon: #fbbf24
+icon-hover: #fcd34d
+icon-checked: #818cf8
+
+@mode-btn-hover
+bg: #252c44
+border: #6366f1
+
+@mode-btn-click
+bg: #1e2438
+
+@mode-btn-check
+bg: #202a46
+border: #4f6df5
+
+@settings-btn
+bg: #1e2738
+border: #2d3a50
+icon: #9aa9c4
+icon-hover: #7c9aff
+
+@settings-btn-hover
+bg: #263248
+border: #5b7cfa
+
+@settings-btn-click
+bg: #1c2638
+
+# --- Вкладки и списки ---
+@tab-bars
+bg: #00000000
+
+@tabs
+bg: #161c28
+text: #8b9ab5
+border: #263144
+
+@tabs-hover
+bg: #1e2636
+text: #dce4f4
+
+@tabs-select
+bg: #222c40
+text: #8aa5ff
+border: #374766
+
+@schedule
+bg: #161c28
+text: #8b9ab5
+border: #263144
+
+@schedule-hover
+bg: #1e2636
+text: #dce4f4
+
+@schedule-select
+bg: #222c40
+text: #8aa5ff
+border: #374766
+
+@day
+bg: #161c28
+text: #8b9ab5
+border: #263144
+
+@day-hover
+bg: #1e2636
+text: #dce4f4
+
+@day-select
+bg: #222c40
+text: #8aa5ff
+border: #374766
+
+@left-list
+bg: #171e2b
+text: #dce4f4
+border: #283449
+
+@group-list
+bg: #171e2b
+border: #283449
+
+@schedule-list
+bg: #171e2b
+border: #283449
+
+@group
+bg: #00000000
+text: #b7c4db
+
+@group-hover
+bg: #202a3d
+text: #eef3fc
+
+@group-select
+bg: #253459
+text: #b7ccff
+
+@owner-header
+bg: #1c2434
+text: #dce4f4
+border: #283449
+
+@owner-schedules-header
+bg: #1c2434
+text: #dce4f4
+border: #283449
+
+@users-data-header
+bg: #1c2434
+text: #dce4f4
+border: #283449
+
+# --- Панели управления группами / расписаниями ---
+@add
+bg: #152b21
+border: #23533d
+icon: #4ade80
+icon-hover: #86efac
+
+@add-hover
+bg: #1b3b2c
+border: #22c55e
+
+@add-click
+bg: #142e22
+
+@rename
+bg: #192640
+border: #2c4473
+icon: #60a5fa
+icon-hover: #93c5fd
+
+@rename-hover
+bg: #213457
+border: #3b82f6
+
+@rename-click
+bg: #17243d
+
+@delete
+bg: #301a20
+border: #5e2a36
+icon: #f87171
+icon-hover: #fca5a5
+
+@delete-hover
+bg: #45212a
+border: #ef4444
+
+@delete-click
+bg: #2d161c
+
+@big-add
+bg: #152b21
+text: #4ade80
+border: #23533d
+icon: #4ade80
+icon-hover: #86efac
+
+@big-add-hover
+bg: #1b3b2c
+border: #22c55e
+
+@big-add-click
+bg: #142e22
+
+# --- Список занятий и карточки уроков ---
+@lessons
+bg: #11151f
+border: #263144
+
+@no-lessons
+bg: #00000000
+text: #5a6882
+
+@edit-mode
+bg: #1a2232
+text: #b7c4db
+border: #2c384e
+icon: #8b9ab5
+icon-hover: #8aa5ff
+icon-checked: #8aa5ff
+
+@edit-mode-hover
+bg: #222d42
+border: #4b6196
+
+@edit-mode-click
+bg: #1c2638
+
+@edit-mode-check
+bg: #233154
+text: #b7ccff
+border: #5b7cfa
+
+@lesson
+bg: #18202e
+border: #283449
+
+@lesson-hover
+bg: #1c2536
+border: #3a4c6b
+
+@lesson-edit
+bg: #192233
+border: #4b65b8
+
+@lesson-edit-hover
+bg: #1d283d
+border: #6c8cff
+
+@lesson-name
+text: #eef3fc
+placeholder: #64748b
+
+@teacher
+text: #9aa9c4
+placeholder: #64748b
+
+@classroom
+bg: #362815
+text: #fbbf24
+placeholder: #b45309
+
+@classroom-hover
+bg: #47341a
+
+@divider
+bg: #263144
+border: #263144
+
+@set-parity
+bg: #1f283a
+text: #dce4f4
+border: #313e56
+
+@set-parity-hover
+bg: #27334a
+border: #5b7cfa
+
+@set-parity-list
+bg: #192130
+border: #313e56
+
+@set-parity-elem
+bg: #192130
+text: #dce4f4
+
+@set-parity-elem-focus
+bg: #263559
+text: #b7ccff
+
+@time
+bg: #1f283a
+border: #2c384e
+
+@from-time
+text: #dce4f4
+select-bg: #2b3c6b
+select: #eef3fc
+
+@to-time
+text: #dce4f4
+select-bg: #2b3c6b
+select: #eef3fc
+
+@time-separator
+bg: #00000000
+text: #7b8ba8
+
+@mark
+bg: #1f283a
+border: #2d3a50
+pending: #7c9aff
+marked: #4ade80
+unmarked: #f87171
+
+@mark-hover
+bg: #27334a
+border: #5b7cfa
+
+@mark-click
+bg: #1c2638
+
+@lesson-delete
+bg: #301a20
+text: #f87171
+border: #5e2a36
+
+@lesson-delete-hover
+bg: #dc2626
+text: #ffffff
+border: #ef4444
+
+@lesson-delete-click
+bg: #b91c1c
+text: #ffffff
+
+# --- Панель пользователей (Owner) ---
+@users-data
+bg: #11151f
+border: #263144
+
+@user-card
+bg: #18202e
+border: #283449
+
+@user-card-hover
+bg: #1c2536
+border: #3a4c6b
+
+@user-name
+bg: #131924
+text: #e6ecf7
+border: #2c384e
+placeholder: #64748b
+
+@user-name-hover
+border: #4b6196
+
+@user-name:focus
+bg: #161d2b
+border: #5b7cfa
+
+@user-roles
+bg: #1e2738
+text: #dce4f4
+border: #2f3c54
+
+@user-roles-hover
+bg: #263248
+border: #5b7cfa
+
+@user-roles-list
+bg: #192130
+border: #313e56
+
+@user-role
+bg: #192130
+text: #dce4f4
+
+@user-role-focus
+bg: #263559
+text: #b7ccff
+
+@group-picker-btn
+bg: #1e2738
+text: #dce4f4
+border: #2f3c54
+
+@group-picker-btn-hover
+bg: #263248
+border: #5b7cfa
+
+@group-picker-btn-click
+bg: #1a2334
+
+@group-picker
+bg: #192130
+border: #313e56
+
+@group-menu
+bg: #192130
+border: #313e56
+
+@schedule-pick
+bg: #00000000
+text: #dce4f4
+border: #00000000
+
+@schedule-pick-hover
+bg: #263559
+text: #b7ccff
+
+@group-pick
+bg: #00000000
+text: #dce4f4
+border: #00000000
+
+@group-pick-hover
+bg: #263559
+text: #b7ccff
+
+@user-activity
+text: #cbd5e1
+icon: #ffffff
+border: #475569
+
+@user-activity-unchecked
+bg: #141a26
+border: #475569
+
+@user-activity-unchecked-hover
+bg: #1f2a3f
+border: #5b7cfa
+
+@user-activity-checked
+bg: #5b7cfa
+border: #5b7cfa
+
+@user-activity-checked-hover
+bg: #6e8bff
+border: #6e8bff
+
+@change-password-btn
+bg: #1e2738
+text: #cbd5e1
+border: #2f3c54
+
+@change-password-btn-hover
+bg: #263552
+text: #b7ccff
+border: #5b7cfa
+
+@change-password-btn-click
+bg: #1c263b
+
+@user-delete-btn
+bg: #301a20
+text: #f87171
+border: #5e2a36
+
+@user-delete-btn-hover
+bg: #dc2626
+text: #ffffff
+border: #ef4444
+
+@user-delete-btn-click
+bg: #b91c1c
+text: #ffffff
+
+@requests
+bg: linear(to-right, #5b7cfa, #7478ff)
+text: #ffffff
+border: #5b7cfa
+
+@requests-hover
+bg: linear(to-right, #6e8bff, #8387ff)
+border: #6e8bff
+
+@requests-click
+bg: #4a6ae8
+
+@request-accept
+bg: #152b21
+border: #23533d
+icon: #4ade80
+icon-hover: #86efac
+icon-checked: #8aa5ff
+
+@request-accept-hover
+bg: #1b3b2c
+border: #22c55e
+
+@request-accept:checked
+bg: #233154
+border: #5b7cfa
+
+@requests-close
+bg: linear(to-right, #5b7cfa, #7478ff)
+text: #ffffff
+border: #5b7cfa
+
+@requests-close-hover
+bg: linear(to-right, #6e8bff, #8387ff)
+
+@no-requests
+text: #8b9ab5
+
+@request-content
+text: #dce4f4
+
+# --- Меню настроек ---
+@settings-group
+bg: #18202e
+border: #283449
+
+@weekends-header
+text: #dce4f4
+
+@themes-header
+text: #dce4f4
+
+@account-header
+text: #dce4f4
+
+@sunday
+text: #cbd5e1
+icon: #7c9aff
+
+@saturday
+text: #cbd5e1
+icon: #7c9aff
+
+@theme-select
+bg: #1e2738
+text: #dce4f4
+border: #313e56
+
+@theme-select-hover
+bg: #263248
+border: #5b7cfa
+
+@theme-select-list
+bg: #192130
+border: #313e56
+
+@theme-select-elem
+bg: #192130
+text: #dce4f4
+
+@theme-select-elem-focus
+bg: #263559
+text: #b7ccff
+
+@delete-themes
+bg: #1e2738
+text: #cbd5e1
+border: #313e56
+
+@delete-themes-hover
+bg: #263248
+border: #5b7cfa
+
+@delete-themes-click
+bg: #1a2334
+
+@theme-picker
+bg: #192130
+border: #313e56
+
+@theme-pick
+bg: #00000000
+text: #dce4f4
+icon: #ffffff
+
+@theme-pick-hover
+bg: #263559
+text: #b7ccff
+
+@theme-delete-select-unchecked
+bg: #141a26
+border: #475569
+
+@theme-delete-select-unchecked-hover
+bg: #1f2a3f
+border: #5b7cfa
+
+@theme-delete-select-checked
+bg: #dc2626
+border: #ef4444
+
+@theme-delete-select-checked-hover
+bg: #ef4444
+border: #f87171
+
+@add-theme
+bg: #1e2a45
+text: #9db6ff
+border: #395085
+
+@add-theme-hover
+bg: #263659
+border: #5b7cfa
+
+@add-theme-click
+bg: #1c2740
+
+@username
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+placeholder: #64748b
+
+@username-hover
+border: #4b6196
+
+@username:focus
+bg: #161d2b
+border: #5b7cfa
+
+@username-send
+bg: #1e2a45
+text: #9db6ff
+border: #395085
+
+@username-send-hover
+bg: #263659
+border: #5b7cfa
+
+@username-send-click
+bg: #1c2740
+
+@username-status
+text: #f87171
+
+@logout-btn
+bg: #301a20
+text: #f87171
+border: #5e2a36
+
+@logout-btn-hover
+bg: #dc2626
+text: #ffffff
+border: #ef4444
+
+@logout-btn-click
+bg: #b91c1c
+text: #ffffff
+
+@submit-btn
+bg: linear(to-right, #5b7cfa, #7478ff)
+text: #ffffff
+border: #5b7cfa
+
+@submit-btn-hover
+bg: linear(to-right, #6e8bff, #8387ff)
+border: #6e8bff
+
+@submit-btn-click
+bg: #4a6ae8
+
+# --- Окно входа и поля диалогов ---
+@login-message
+text: #9aa9c4
+
+@right-input
+bg: #18202e
+text: #e6ecf7
+border: #2f3c54
+placeholder: #64748b
+
+@right-input:focus
+border: #5b7cfa
+
+@wrong-input
+bg: #291820
+text: #e6ecf7
+border: #ef4444
+placeholder: #f87171
+
+@wrong-input:focus
+border: #f87171
+
+@password
+bg: #18202e
+text: #e6ecf7
+border: #2f3c54
+placeholder: #64748b
+
+@password-hover
+border: #4b6196
+
+@password:focus
+border: #5b7cfa
+
+@login-btn
+bg: linear(to-right, #5b7cfa, #7478ff)
+text: #ffffff
+border: #5b7cfa
+
+@login-btn-hover
+bg: linear(to-right, #6e8bff, #8387ff)
+border: #6e8bff
+
+@login-btn-click
+bg: #4a6ae8
+
+@login-btn:disabled
+bg: #232c3d
+text: #5a6780
+border: #232c3d
+
+@guest-btn
+bg: #1a2232
+text: #cbd5e1
+border: #2f3c54
+
+@guest-btn-hover
+bg: #232f47
+text: #b7ccff
+border: #5b7cfa
+
+@guest-btn-click
+bg: #1a2334
+
+@server-link
+bg: #00000000
+text: #7c9aff
+border: #00000000
+
+@server-link-hover
+bg: #00000000
+text: #9db6ff
+
+@server-link-click
+bg: #00000000
+text: #5b7cfa
+
+@server-connect-input
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@server-connect-input:focus
+bg: #161d2b
+border: #5b7cfa
+
+@confirm-name-input
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@confirm-name-input:focus
+bg: #161d2b
+border: #5b7cfa
+
+@path-text-line
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@path-text-line:focus
+bg: #161d2b
+border: #5b7cfa
+
+@new-password
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@new-password:focus
+bg: #161d2b
+border: #5b7cfa
+
+@new-user-name
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@new-user-name:focus
+bg: #161d2b
+border: #5b7cfa
+
+@password-input
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@password-input:focus
+bg: #161d2b
+border: #5b7cfa
+
+@schedule-name
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@schedule-name:focus
+bg: #161d2b
+border: #5b7cfa
+
+@schedule-timezone
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@schedule-timezone:focus
+bg: #161d2b
+border: #5b7cfa
+
+@semester-start
+bg: #131924
+text: #e6ecf7
+border: #2f3c54
+
+@semester-start-hover
+border: #4b6196
+
+@semester-start:focus
+bg: #161d2b
+border: #5b7cfa
+
+@warning
+text: #f87171
+
+@view-files
+bg: #1e2738
+text: #cbd5e1
+border: #2f3c54
+
+@view-files-hover
+bg: #263248
+border: #5b7cfa
+
+@view-files-click
+bg: #1a2334
+
+@accept
+bg: linear(to-right, #5b7cfa, #7478ff)
+text: #ffffff
+border: #5b7cfa
+
+@accept-hover
+bg: linear(to-right, #6e8bff, #8387ff)
+border: #6e8bff
+
+@accept-click
+bg: #4a6ae8
+
+@accept2
+bg: #152b21
+text: #4ade80
+border: #23533d
+
+@accept2-hover
+bg: #1b3b2c
+border: #22c55e
+
+@accept2-click
+bg: #142e22
+
+@cancel
+bg: #1c2434
+text: #9aa9c4
+border: #2f3c54
+
+@cancel-hover
+bg: #242e42
+text: #e2e8f5
+border: #475569
+
+@cancel-click
+bg: #171e2b
+
+# --- Скроллбары ---
+@scrollbar
+bg: #00000000
+border: #00000000
+
+@scrollbar-handle
+bg: #3b4a66cc
+border: #00000000
+
+@scrollbar-handle-hover
+bg: #54698fe6
+
+@scrollbar-handle-click
+bg: #6c8cff
+
+@scrollbar-corner
+bg: #00000000
+border: #00000000

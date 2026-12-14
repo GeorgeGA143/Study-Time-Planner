@@ -21,13 +21,14 @@ class AddUserDialog(QDialog):
         self.setWindowTitle("Новый пользователь")
         self.setObjectName("owner")
 
-        self.name = Input("", "Введите имя пользователя(от 3 до 32 символов)")
-        self.password = Input(random_string(), "Введите пароль(от 8 до 128 символов):")
+        self.name = Input("", "Введите имя пользователя(от 3 до 32 символов)", name="name")
+        self.password = Input(random_string(), "Введите пароль(от 8 до 128 символов):", name="password")
         self.role = QComboBox()
         self.role.addItems([ServerRoles.USER, ServerRoles.ADMIN])
+        self.role.setObjectName("role")
         self.group = GroupPicker(schedules, None, None)
         self._sel = (None, None)
-        self.message = Label("")
+        self.message = Label("", "msg")
         self.name.setMaxLength(32)
         self.password.setMaxLength(128)
 
@@ -38,7 +39,7 @@ class AddUserDialog(QDialog):
             VBox(Label("Группа:"), self.group, stretches=[0, 0]),
             self.message,
             HBox(
-                Button("Отмена", lambda _: self.reject(), "decline"),
+                Button("Отмена", lambda _: self.reject(), "cancel"),
                 Button("Подтвердить", lambda _: self.accept(), "accept")
             ),
             parent=self,
@@ -84,11 +85,12 @@ class ScheduleDialog(QDialog):
         self.setObjectName("owner")
 
         self.name = Input(
-            str(schedule.get("name", "")), "Название расписания"
+            str(schedule.get("name", "")), "Название расписания",
+            name="name"
         )
         self.timezone = Input(
             str(schedule.get("timezone", "Europe/Moscow")),
-            "Например, Asia/Bishkek",
+            "Например, Asia/Bishkek", name="timezone"
         )
         self.semester_start = QDateEdit()
         self.semester_start.setCalendarPopup(True)
@@ -97,7 +99,7 @@ class ScheduleDialog(QDialog):
         self.semester_start.setDate(QDate(
             initial_date.year, initial_date.month, initial_date.day
         ))
-        self.message = Label("")
+        self.message = Label("", "msg")
 
         VBox(
             VBox(Label("Название:"), self.name, stretches=[0, 0]),
@@ -105,7 +107,7 @@ class ScheduleDialog(QDialog):
             VBox(Label("Дата начала семестра:"), self.semester_start, stretches=[0, 0]),
             self.message,
             HBox(
-                Button("Отмена", lambda _: self.reject(), "decline"),
+                Button("Отмена", lambda _: self.reject(), "cancel"),
                 Button("Подтвердить", lambda _: self.accept(), "accept"),
             ),
             parent=self,
@@ -154,16 +156,16 @@ class PasswordDialog(QDialog):
         self.value = random_string()
         self.password = Input(self.value, "Пароль..")
         self.password.setMaxLength(128)
-        self.message = Label("")
+        self.message = Label("", "msg")
 
         VBox(
             VBox(
-                Label("Введите новый пароль(от 8 до 128 символов):"),
+                Label("Введите новый пароль(от 8 до 128 символов):", "header"),
                 self.password, self.message,
                 stretches=[(1, 10), (1, 10), (1, 10), 1]
             ),
             HBox(
-                Button("Отмена", lambda _: self.reject(), "decline"),
+                Button("Отмена", lambda _: self.reject(), "cancel"),
                 Button("Подтвердить", lambda _: self.accept(), "accept"),
                 stretches=[2, (2, 2)]
             ),
@@ -190,7 +192,7 @@ class ConfirmDelete(QDialog):
         VBox(
             Label("Вы действительно хотите удалить выбранное расписание?",
                   "group-delete"),
-            Button("Нет", lambda _: self.reject(), "decline"),
+            Button("Нет", lambda _: self.reject(), "cancel"),
             Button("Да", lambda _: self.accept(), "accept"),
             parent=self,
             stretches=[0, (1, 0)],
@@ -203,7 +205,7 @@ class RenameRequests(QDialog):
         self.setWindowTitle("Заявки")
 
         self.data = {}
-        self.done_btn = Button("Готово", self.accept)
+        self.done_btn = Button("Готово", self.accept, "close")
         load = []
         if not hasattr(parent, target):
             return
@@ -212,7 +214,7 @@ class RenameRequests(QDialog):
 
         if not obj or not isinstance(obj, dict):
             VBox(
-                VBox(Label("Нет заявок"))
+                VBox(Label("Нет заявок", "no-requests"))
                 .align(Qt.AlignmentFlag.AlignCenter),
                 self.done_btn,
                 stretches=[1],
@@ -232,7 +234,7 @@ class RenameRequests(QDialog):
             Theme.implant("accept", ok)
 
             load.append(HBox(
-                Label(f"{parent._users[id].username} хочет сменить имя на {u["username"]}"),
+                Label(f"{parent._users[id].username} хочет сменить имя на {u["username"]}", "content"),
                 ok,
                 stretches=[1],
             ))

@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
     QFrame,
     QGroupBox,
     QMenu,
+    QStyledItemDelegate,
     QToolButton,
     QWidget,
     QWidgetAction,
@@ -65,6 +66,7 @@ class SettingsMenu(QDialog):
         self.theme_select.addItems(["No Theme"] + themes_list)
         self.theme_select.setCurrentText(settings.theme)
         self.theme_select.setObjectName("theme")
+        self.theme_select.setItemDelegate(QStyledItemDelegate())
         self.clear_theme_cache_button = ThemePicker(themes_list)
 
         has_timeout = (
@@ -257,6 +259,7 @@ class ThemePicker(QToolButton):
 
         self._checkboxes: list[CheckBox] = []
         self._menu = QMenu(self)
+        self._menu.setObjectName("theme-picker")
         self.setMenu(self._menu)
         self._menu.aboutToShow.connect(self._sync_menu_width)
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
