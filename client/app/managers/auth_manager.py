@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from app.core.constants import HTTP, MAIN_ROUTES
 from app.core.settings import settings
 from app.network.workers import NetworkWorker, worker_manager
@@ -216,9 +218,16 @@ class AuthManager(QObject):
         else:
             self.request_failed.emit(message)
 
-    def expire_session(self, message: str):
-        self._clear_session()
-        self.session_expired.emit(message)
+    def expire(self, func: Callable = lambda response: None) -> Callable:
+        def result(response):
+            if isinstance(response, dict) and response.get("status_code") == 401:
+                message, _ = parse_error(response)
+                self._clear_session()
+                self.session_expired.emit(message)
+            else:
+                func(response)
+
+        return result
 
     def request_rename(self, new_username: str):
         def rename_accepted(response):

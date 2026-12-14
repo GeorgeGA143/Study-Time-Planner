@@ -38,6 +38,7 @@ DayWidget Button#big-add {
     border-width: 2px;
     border-radius: 19px;
     height: 200px;
+    margin-top: 20px;
 }
 UsersControl Button#big-add{
     margin-top: 10px;

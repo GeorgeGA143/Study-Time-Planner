@@ -39,12 +39,10 @@ class AppController(QObject):
         self.loader.loaded.connect(self._on_data_loaded)
         self.loader.marksLoaded.connect(self._on_marks_loaded)
         self.loader.failed.connect(self._on_data_failed)
-        self.loader.authenticationFailed.connect(self._on_data_authentication_failed)
+        self.loader.authenticationFailed.connect(auth_manager.expire)
         self.loader.needsLocal.connect(self._on_local_file_not_found)
         self.loader.conflictsDetected.connect(self._on_sync_conflicts)
-        schedule_service.authenticationFailed.connect(
-            self._on_data_authentication_failed
-        )
+        schedule_service.authenticationFailed.connect(auth_manager.expire)
         schedule_service.conflictsDetected.connect(self._on_sync_conflicts)
 
         auth_manager.login_success.connect(self._on_login_success)
@@ -308,9 +306,6 @@ class AppController(QObject):
             self.login_window.set_busy(False)
             parent = self.login_window
         QMessageBox.warning(parent, "Ошибка связи с сервером", message)
-
-    def _on_data_authentication_failed(self, message):
-        auth_manager.expire_session(message)
 
     def _on_sync_conflicts(self, conflicts):
         if not conflicts:

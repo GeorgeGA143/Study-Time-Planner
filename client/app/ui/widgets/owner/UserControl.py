@@ -11,12 +11,13 @@ class UsersControl(QWidget):
     userAdded = pyqtSignal(object)
     userChanged = pyqtSignal(str, str, object)
     userDeleted = pyqtSignal(str)
+    renameAccepted = pyqtSignal(str)
 
     def __init__(self):
         super().__init__()
         self._schedules = {}
         self._users: dict[str, User] = {}
-        self._rename_requests = []
+        self._rename_requests = {}
         self.add_btn = Button("Добавить", self.add_requested, name="big-add")
         Theme.implant("add", self.add_btn)
         self.add_btn.setIconSize(QSize(20, 20))
@@ -28,11 +29,13 @@ class UsersControl(QWidget):
         self.scrolla.setWidget(self.list_box)
 
         # Плавающая кнопка: родитель - scrolla, в layout не входит
-        self.rename_btn = Button("Запросы", self._on_rename_clicked, name="rename-requests")
-        self.rename_btn.setParent(self.scrolla)
+        self.rename_btn = Button(
+            "Заявки",
+            self._on_rename_clicked,
+            "rename-requests", parent=self.scrolla
+        )
         self.rename_btn.adjustSize()
         self.rename_btn.raise_()
-        self._place_rename_btn()
     
         VBox(
             HBox(
@@ -43,6 +46,8 @@ class UsersControl(QWidget):
             self.add_btn,
             parent=self, stretches=[0, 1]
         ).padding(0, 0, 0, 0).setSpacing(0)
+
+        self._place_rename_btn()
 
     def set_data(self, data):
         self._schedules = data[0]
@@ -72,6 +77,9 @@ class UsersControl(QWidget):
             setattr(user, property, value)
             self.userChanged.emit(user_id, property, value)
 
+    def set_rename_request(self, data):
+        self._rename_requests = data
+
     def _on_user_delete(self, user_id: str):
         if user_id not in self._users:
             return
@@ -81,13 +89,15 @@ class UsersControl(QWidget):
 
     def _place_rename_btn(self):
         margin = 8
-        btn = self.rename_btn
-        # учитываем ширину вертикального скроллбара, чтобы не перекрывать его
-        sb = self.scrolla.verticalScrollBar()
-        sb_w = sb.width() if sb.isVisible() else 0
-        x = self.scrolla.width() - btn.width() - sb_w - margin
-        btn.move(max(x, 0), margin)
-        btn.raise_()
+        sbv = self.scrolla.verticalScrollBar()
+        sbh = self.scrolla.horizontalScrollBar()
+        sb_w = sbv.width() if sbv.isVisible() else 0
+        sb_h = sbh.height() if sbh.isVisible() else 0
+        self.rename_btn.move(
+            max(self.scrolla.width() - self.rename_btn.width() - sb_w - margin, 0),
+            max(self.scrolla.height() - self.rename_btn.height() - sb_h - margin, 0)
+        )
+        self.rename_btn.raise_()
 
     def resizeEvent(self, a0):
         super().resizeEvent(a0)
@@ -98,8 +108,8 @@ class UsersControl(QWidget):
         self._place_rename_btn()
 
     def _on_rename_clicked(self):
-        dialog = RenameRequests(self)
+        dialog = RenameRequests("_rename_requests", self,)
         if dialog.exec() == RenameRequests.DialogCode.Accepted:
-            for id in dialog.get():
-                # TODO: Реализовать отправку
-                pass
+            for id, ok in dialog.get("_rename_requests").items():
+                if ok:
+                    self.renameAccepted.emit(id)

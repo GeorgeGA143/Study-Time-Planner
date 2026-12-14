@@ -107,8 +107,8 @@ UsersControl QScrollArea, #lessons{
     border-color: #555555;
 }
 GroupPicker{
-    border-color: #ff0000;
+    border-color: #555555;
 }
 QMenu#group-pick{
-    border-color: #00ff00;
+    border-color: #555555;
 }

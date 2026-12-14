@@ -198,20 +198,41 @@ class ConfirmDelete(QDialog):
 
 
 class RenameRequests(QDialog):
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(self, target: str, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.setWindowTitle("Заявки")
 
-        self.data = []
+        self.data = {}
+        self.done_btn = Button("Готово", self.accept)
         load = []
-        for id, u in parent._users.items():
-            def _on_ok(_, id=id):
-                self.data.append(id)
+        if not hasattr(parent, target):
+            return
+        
+        obj = getattr(parent, target)
+
+        if not obj or not isinstance(obj, dict):
+            VBox(
+                VBox(Label("Нет заявок"))
+                .align(Qt.AlignmentFlag.AlignCenter),
+                self.done_btn,
+                stretches=[1],
+                parent=self
+            ).padding(40, 20, 40, 20)
+            return
+
+        self.data[target] = {}
+
+        for id, u in obj.items():
+            def _on_ok(c, id=id):
+                Theme.implant("pending" if c else "accept", ok)
+                self.data[target][id] = c
 
             ok = Button("", _on_ok, "rename-accept")
+            ok.setCheckable(True)
             Theme.implant("accept", ok)
 
             load.append(HBox(
-                Label(f"{u.username} хочет сменить имя на {parent._rename_list}"),
+                Label(f"{parent._users[id].username} хочет сменить имя на {u["username"]}"),
                 ok,
                 stretches=[1],
             ))
@@ -220,10 +241,11 @@ class RenameRequests(QDialog):
             VBox(*load)
             .align(Qt.AlignmentFlag.AlignTop)
             .padding(*_DIALOG_MARGINS_),
-            Button("Готово"),
+            self.done_btn,
             stretches=[1],
             parent=self
         ).padding(4, 4, 4, 16)
 
-    def get(self):
-        return self.data
+    def get(self, target: str):
+        p = self.parent()
+        return self.data.get(target, {})

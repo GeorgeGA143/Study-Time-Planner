@@ -5,8 +5,6 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from PyQt6.QtCore import QObject, QTimer, pyqtSignal
-
 from app.core.constants import (
     ALWAYS_EDITABLE,
     APP_DIR,
@@ -30,6 +28,7 @@ from app.database.sync import (
 )
 from app.network.workers import NetworkWorker, worker_manager
 from app.utility.other import parse_error
+from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
 
 class DataLoader(QObject):
