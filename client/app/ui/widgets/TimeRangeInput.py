@@ -19,10 +19,12 @@ class TimeRangeInput(QFrame):
 
         self.from_edit = QTimeEdit()
         self.from_edit.setObjectName("time-from")
+        self.from_edit.setMaximumTime(QTime(23, 58))
         self.from_edit.setDisplayFormat("HH:mm")
         self.separator = Label("-", "separator")
         self.to_edit = QTimeEdit()
         self.to_edit.setObjectName("time-to")
+        self.to_edit.setMinimumTime(QTime(0, 1))
         self.to_edit.setDisplayFormat("HH:mm")
 
         self.set_range(from_time, to_time)

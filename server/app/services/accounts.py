@@ -64,6 +64,8 @@ async def update_account(user_id: str, upd: AccountUpdate) -> Account:
         if user_id not in db:
             raise NotFoundError("Account not found")
         acc = Account(**db[user_id])
+        if upd.role == Role.OWNER:
+            raise ForbiddenError("Cannot assign owner role")
         if acc.role == Role.OWNER and (
             upd.is_active is False or upd.role is not None
         ):
@@ -136,11 +138,13 @@ async def request_rename(user_id: str, username: str) -> dict:
     return await update_json(RENAME_REQUESTS_FILE, op, {})
 
 
-async def list_rename_requests() -> dict:
+async def list_rename_requests() -> list[dict[str, str]]:
     requests = await read_json(RENAME_REQUESTS_FILE, {})
-    if not isinstance(requests, dict):
-        return {}
-    return requests
+    return [
+        {"user_id": user_id, "username": request["username"]}
+        for user_id, request in requests.items()
+        if isinstance(request, dict) and isinstance(request.get("username"), str)
+    ]
 
 
 async def accept_rename_request(user_id: str) -> Account:

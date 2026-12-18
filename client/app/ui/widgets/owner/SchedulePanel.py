@@ -38,7 +38,7 @@ class SchedulePanel(QFrame):
             parent=self
         ).padding(0, 0, 0, 0)
 
-    def select(self, id: str, schedule: dict):
+    def select(self, id: str | None, schedule: dict | None):
         self.target_schedule = id
         self.schedule = schedule
 

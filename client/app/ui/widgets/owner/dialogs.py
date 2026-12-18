@@ -200,54 +200,30 @@ class ConfirmDelete(QDialog):
 
 
 class RenameRequests(QDialog):
-    def __init__(self, target: str, parent: QWidget | None = None) -> None:
+    def __init__(self, requests: dict[str, tuple[str, str]], parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle("Заявки")
-
-        self.data = {}
-        self.done_btn = Button("Готово", self.accept, "close")
-        load = []
-        if not hasattr(parent, target):
-            return
-        
-        obj = getattr(parent, target)
-
-        if not obj or not isinstance(obj, dict):
-            VBox(
-                VBox(Label("Нет заявок", "no-requests"))
-                .align(Qt.AlignmentFlag.AlignCenter),
-                self.done_btn,
-                stretches=[1],
-                parent=self
-            ).padding(40, 20, 40, 20)
-            return
-
-        self.data[target] = {}
-
-        for id, u in obj.items():
-            def _on_ok(c, id=id):
-                Theme.implant("pending" if c else "accept", ok)
-                self.data[target][id] = c
-
-            ok = Button("", _on_ok, "rename-accept")
-            ok.setCheckable(True)
-            Theme.implant("accept", ok)
-
-            load.append(HBox(
-                Label(f"{parent._users[id].username} хочет сменить имя на {u["username"]}", "content"),
-                ok,
-                stretches=[1],
+        self.buttons: dict[str, Button] = {}
+        rows = VBox()
+        if not requests:
+            rows.addWidget(Label("Нет заявок", "no-requests"))
+        for user_id, (old, new) in requests.items():
+            button = Button("", name="rename-accept")
+            button.setCheckable(True)
+            Theme.implant("accept", button)
+            button.toggled.connect(
+                lambda checked, btn=button: Theme.implant("pending" if checked else "accept", btn)
+            )
+            self.buttons[user_id] = button
+            rows.addLayout(HBox(
+                Label(f"{old} хочет сменить имя на {new}", "content"), button, stretches=[1]
             ))
 
         VBox(
-            VBox(*load)
-            .align(Qt.AlignmentFlag.AlignTop)
-            .padding(*_DIALOG_MARGINS_),
-            self.done_btn,
-            stretches=[1],
-            parent=self
+            rows.align(Qt.AlignmentFlag.AlignTop).padding(*_DIALOG_MARGINS_),
+            Button("Готово", self.accept, "close"),
+            stretches=[1], parent=self,
         ).padding(4, 4, 4, 16)
 
-    def get(self, target: str):
-        p = self.parent()
-        return self.data.get(target, {})
+    def selected_users(self) -> list[str]:
+        return [uid for uid, button in self.buttons.items() if button.isChecked()]

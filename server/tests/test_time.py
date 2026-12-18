@@ -82,3 +82,19 @@ async def test_invalid_timezone_rejected(client, owner_h, tz):
     r = await client.post("/schedules", headers=owner_h,
                           params={"name": "X", "tz": tz})
     assert r.status_code == 400
+
+
+async def test_week_changes_on_monday_even_when_semester_starts_on_tuesday(client):
+    with at(2026, 9, 7, 7, 30):
+        owner_h, user_h, sid = await world(client, parity="even")
+        response = await client.patch(
+            f"/schedules/{sid}", params={"semester_start": "2026-09-01"}, headers=owner_h
+        )
+        assert response.status_code == 200
+        assert await mark(client, user_h) == 200
+
+
+async def test_cannot_mark_before_semester(client):
+    with at(2026, 9, 6, 7, 30):
+        _, user_h, _ = await world(client)
+        assert await mark(client, user_h) == 403

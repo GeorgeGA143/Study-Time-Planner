@@ -26,6 +26,7 @@ class NetworkWorker(QThread):
     ):
         super().__init__()
         self.url = url
+        self._base_url = settings.base_url
         self.method = HTTP(method)
         self.data = data
         self.request_headers = dict(headers) if headers else {}
@@ -42,11 +43,10 @@ class NetworkWorker(QThread):
             if urlparse(self.url).scheme and urlparse(self.url).netloc:
                 url = self.url
             else:
-                url = settings.base_url + self.url
+                url = self._base_url + self.url
                 if not urlparse(url).scheme or not urlparse(url).netloc:
                     raise ValueError(
-                        "Адрес сервера не настроен. Убедитесь"
-                        "в его наличии нажав \"Подключиться\""
+                        "Укажите адрес сервера с помощью кнопки «Подключиться»."
                     )
 
             method = self.method.name
@@ -92,6 +92,7 @@ class WorkerManager(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._workers = set()
+        self._session = 0
         self._refreshing = False
         self._refresh_queue: list[tuple[NetworkWorker, Any, Any, Any]] = []
 
@@ -134,9 +135,7 @@ class WorkerManager(QObject):
         self._refreshing = False
         new_access = response.get("access_token") if isinstance(response, dict) else None
         if not new_access:
-            for _worker, _on_ok, on_err, orig_err in queue:
-                if on_err:
-                    on_err(orig_err)
+            self._fail_refresh_queue(queue)
             return
 
         settings.access_token = new_access
@@ -163,17 +162,30 @@ class WorkerManager(QObject):
         self._refreshing = False
         status = refresh_error.get("status_code") if isinstance(refresh_error, dict) else None
         is_auth_rejected = status in {400, 401, 403}
+        self._fail_refresh_queue(queue, None if is_auth_rejected else refresh_error)
+
+    def _fail_refresh_queue(self, queue, error=None):
+        session = self._session
         for _worker, _on_ok, on_err, orig_err in queue:
+            if session != self._session:
+                break
             if on_err:
-                on_err(orig_err if is_auth_rejected else refresh_error)
+                on_err(orig_err if error is None else error)
 
     def run(self, worker, on_finished=None, on_error=None):
         self._workers.add(worker)
+        session = self._session
 
         if on_finished:
-            worker.succeeded.connect(on_finished)
+            def _handle_success(response):
+                if session == self._session:
+                    on_finished(response)
+
+            worker.succeeded.connect(_handle_success)
 
         def _handle_error(error, w=worker, ok_cb=on_finished, err_cb=on_error):
+            if session != self._session:
+                return
             if self._should_retry_after_refresh(w, error):
                 self._enqueue_for_refresh(w, ok_cb, err_cb, error)
                 return
@@ -190,9 +202,14 @@ class WorkerManager(QObject):
         self._workers.discard(worker)
         worker.deleteLater()
 
-    def cancel_all(self):
+    def reset_session(self):
+        """Игнорировать ответы предыдущей сессии, включая отложенное обновление токена."""
+        self._session += 1
         self._refresh_queue.clear()
         self._refreshing = False
+
+    def cancel_all(self):
+        self.reset_session()
         for w in list(self._workers):
             w.requestInterruption()
         for w in list(self._workers):

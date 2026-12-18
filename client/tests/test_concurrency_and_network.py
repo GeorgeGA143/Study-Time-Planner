@@ -3,7 +3,8 @@ from __future__ import annotations
 import os
 import sqlite3
 import unittest
-from unittest.mock import patch
+from datetime import datetime
+from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -610,6 +611,77 @@ class NetworkRecoveryAndUiTests(unittest.TestCase):
         settings.access_token = self._orig_access
         settings.refresh_token = self._orig_refresh
         settings.base_url = self._orig_url
+
+    def test_logout_discards_pending_token_refresh(self):
+        settings.refresh_token = "previous"
+        manager = WorkerManager()
+        self.addCleanup(manager.deleteLater)
+        pending = []
+        with patch.object(NetworkWorker, "start", lambda worker: pending.append(worker)):
+            worker = NetworkWorker("/accounts", headers={"Authorization": "Bearer previous"})
+            manager.run(worker)
+            worker.failed.emit({"status_code": 401})
+            manager.reset_session()
+            settings.access_token = "other-user"
+            pending[1].succeeded.emit({"access_token": "stale"})
+        self.assertEqual(settings.access_token, "other-user")
+        self.assertEqual(len(pending), 2)
+
+    def test_mark_date_uses_schedule_clock_and_ignores_previous_day(self):
+        settings.access_token = "token"
+        loader = DataLoader()
+        self.addCleanup(loader.deleteLater)
+        loader._role = AUTH_LEVEL.USER
+        loader._user_schedule_ids = ["sched-1"]
+        with (
+            patch("app.network.data_loader.worker_manager.run") as run,
+            patch("app.network.data_loader._get_current_time") as clock,
+        ):
+            clock.return_value = datetime(2026, 9, 6, 23, 59)
+            loader._load_server_marks()
+            worker, success, _ = run.call_args.args
+            self.assertEqual(worker.url, "/attendance/me?day=2026-09-06")
+            clock.return_value = datetime(2026, 9, 7, 0, 0)
+            loader._reload_marks_after_date_change()
+            self.assertEqual(run.call_args.args[0].url, "/attendance/me?day=2026-09-07")
+            with patch("app.network.data_loader.LessonRepository") as repository:
+                success([])
+                repository.assert_not_called()
+
+    def test_user_offline_sees_only_assigned_schedule(self):
+        controller = AppController()
+        self.addCleanup(controller.deleteLater)
+        window = Mock(owner=False, _visible_schedule_ids=[ALWAYS_EDITABLE])
+        controller.main_window = window
+        controller._active_role = AUTH_LEVEL.USER
+        with (
+            patch("app.controller.schedule_service") as service,
+            patch("app.controller.auth_manager") as auth,
+        ):
+            service.schedules.list_all.return_value = [Mock(id="old"), Mock(id="current")]
+            auth.user = {"schedule_id": "current"}
+            controller._load_cached_schedules_offline()
+            window.reload_data.assert_called_once_with([ALWAYS_EDITABLE, "current"])
+
+    def test_unassigned_user_does_not_start_reconnect_loop(self):
+        loader = DataLoader()
+        self.addCleanup(loader.deleteLater)
+        loader._role = AUTH_LEVEL.USER
+        loaded, errors = [], []
+        loader.loaded.connect(loaded.append)
+        loader.failed.connect(errors.append)
+        with patch("app.network.data_loader.settings"):
+            loader._on_error({"status_code": 404, "detail": "No schedule assigned"})
+        self.assertEqual(loaded, [[]])
+        self.assertFalse(errors)
+
+    def test_malformed_admin_list_does_not_remove_cache(self):
+        loader = DataLoader()
+        self.addCleanup(loader.deleteLater)
+        with patch.object(loader, "_save_payload") as save:
+            loader._on_admin_list({})
+            loader._on_admin_list([{}])
+            save.assert_not_called()
 
     def test_worker_manager_single_flight_auto_refresh_on_401(self) -> None:
         settings.access_token = "expired-access"

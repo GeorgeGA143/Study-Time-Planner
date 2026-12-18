@@ -91,7 +91,7 @@ class Mark(Button):
         self.setVisible(True)
         if self._marked:
             self._show_state("marked", "marked", "Занятие отмечено", False)
-        elif now < end:
+        elif now <= end:
             self._show_state("pending", "pending", "Отметить занятие", True)
         else:
             self._show_state("unmarked", "unmarked", "Занятие не отмечено", False)

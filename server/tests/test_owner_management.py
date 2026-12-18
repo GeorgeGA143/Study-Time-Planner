@@ -64,3 +64,19 @@ async def test_deleting_account_removes_its_rename_request(client, owner_h):
 
     assert (await client.delete(f"/accounts/{user_id}", headers=owner_h)).status_code == 204
     assert (await client.get("/accounts/rename/all", headers=owner_h)).json() == []
+
+
+async def test_account_update_cannot_break_account_records(client, owner_h):
+    created = await client.post("/accounts", headers=owner_h, json={
+        "username": "  Ёлка  ", "password": "password-123",
+    })
+    assert created.status_code == 201
+    assert created.json()["username"] == "Ёлка"
+    url = "/accounts/" + created.json()["id"]
+    for field in ("username", "role", "is_active"):
+        response = await client.patch(url, headers=owner_h, json={field: None})
+        assert response.status_code == 422
+    response = await client.patch(url, headers=owner_h, json={"role": "owner"})
+    assert response.status_code == 403
+    assert (await client.get("/accounts", headers=owner_h)).status_code == 200
+    assert (await login(client, "ёлка", "password-123"))["access_token"]

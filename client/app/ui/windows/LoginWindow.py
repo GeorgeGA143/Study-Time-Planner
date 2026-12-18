@@ -1,5 +1,8 @@
-from app.core.constants import HTTP, LOGIN_LABELS
+from urllib.parse import urlsplit
+
+from app.core.constants import API_URL, HTTP, LOGIN_LABELS
 from app.core.settings import settings
+from app.managers.auth_manager import auth_manager
 from app.managers.theme_manager import Theme
 from app.network.workers import NetworkWorker, worker_manager
 from app.ui.widgets.minor import Button, HBox, Input, Label, VBox
@@ -28,7 +31,8 @@ class LoginWindow(QWidget):
         greeting = Label("Добро пожаловать!", "greeting").align(
             Qt.AlignmentFlag.AlignCenter
         )
-        Button("Подключиться", self.show_server_link_input, "server-link", parent=self)
+        if not API_URL:
+            Button("Подключиться", self.show_server_link_input, "server-link", parent=self)
         self.label = Label(LOGIN_LABELS[0], "enter")
         self.input1 = Input("", "Логин...", self._input1_control)
         self.input2 = Input("", "Пароль...", self._input2_control, "password")
@@ -109,11 +113,10 @@ class LoginWindow(QWidget):
     def login_attempt(self, _checked=False):
         username = self.login.strip()
         if not username or not self.password:
-            # QMessageBox.warning(self, "Не заполнены поля", LOGIN_LABELS[1])
             self.label.setText(LOGIN_LABELS[1])
-            self.mark_warn_input((not username, not self.password))
+            self.mark_warn_input((bool(username), bool(self.password)))
             return
-        self.mark_warn_input()
+        self.mark_warn_input((True, True))
         self.loginRequested.emit(username, self.password)
 
     def no_login(self):
@@ -137,12 +140,21 @@ class LoginWindow(QWidget):
 
         if dialog.exec() == QDialog.DialogCode.Accepted:
             params = (self, "Ошибка", "Ошибка соединения. Проверьте корректность ссылки")
-            new_url = input.text().rstrip('/')
+            new_url = input.text().strip().rstrip('/')
+            try:
+                parsed = urlsplit(new_url)
+                if (parsed.scheme not in {"http", "https"} or not parsed.hostname
+                        or parsed.username is not None or parsed.query or parsed.fragment
+                        or parsed.port == 0):
+                    raise ValueError
+            except ValueError:
+                QMessageBox.warning(*params)
+                return
 
             def _on_link_ok(response):
                 self.set_busy(False)
                 if isinstance(response, dict) and response.get("status") == "ok":
-                    settings.base_url = new_url
+                    auth_manager.change_server(new_url)
                 else:
                     QMessageBox.warning(*params)
 

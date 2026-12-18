@@ -78,7 +78,20 @@ class UsersControl(QWidget):
             self.userChanged.emit(user_id, property, value)
 
     def set_rename_request(self, data):
-        self._rename_requests = data
+        if isinstance(data, list):
+            self._rename_requests = {
+                entry["user_id"]: entry["username"] for entry in data
+                if isinstance(entry, dict) and isinstance(entry.get("user_id"), str)
+                and isinstance(entry.get("username"), str)
+            }
+        elif isinstance(data, dict):  # прежний формат сервера
+            self._rename_requests = {
+                uid: entry["username"] for uid, entry in data.items()
+                if isinstance(entry, dict) and isinstance(entry.get("username"), str)
+            }
+
+    def remove_rename_request(self, user_id):
+        self._rename_requests.pop(user_id, None)
 
     def _on_user_delete(self, user_id: str):
         if user_id not in self._users:
@@ -108,8 +121,11 @@ class UsersControl(QWidget):
         self._place_rename_btn()
 
     def _on_rename_clicked(self):
-        dialog = RenameRequests("_rename_requests", self,)
+        requests = {
+            uid: (self._users[uid].username, name)
+            for uid, name in self._rename_requests.items() if uid in self._users
+        }
+        dialog = RenameRequests(requests, self)
         if dialog.exec() == RenameRequests.DialogCode.Accepted:
-            for id, ok in dialog.get("_rename_requests").items():
-                if ok:
-                    self.renameAccepted.emit(id)
+            for user_id in dialog.selected_users():
+                self.renameAccepted.emit(user_id)

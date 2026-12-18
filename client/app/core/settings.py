@@ -1,10 +1,14 @@
 from datetime import date
-import os
 from pathlib import Path
 
 from PyQt6.QtCore import QSettings
 
-from app.core.constants import AUTH_LEVEL, DEFAULT_SCHEDULE_JSON_PATH
+from app.core.constants import API_URL, AUTH_LEVEL, DEFAULT_SCHEDULE_JSON_PATH, SERVER_PROFILE
+
+
+def academic_year_start(today: date) -> date:
+    year = today.year if today.month >= 9 else today.year - 1
+    return date(year, 9, 1)
 
 
 class Settings:
@@ -14,17 +18,24 @@ class Settings:
     def __init__(self):
         self._qs = QSettings(self.ORG, self.APP)
 
+    @staticmethod
+    def _key(key: str) -> str:
+        if SERVER_PROFILE and (key.startswith("auth/") or key == "data/semester_params"):
+            return f"servers/{SERVER_PROFILE}/{key}"
+        return key
+
     def get(self, key, default=None, type=None):
+        key = self._key(key)
         if type is not None:
             return self._qs.value(key, default, type=type)
         return self._qs.value(key, default)
 
     def set(self, key, value):
-        self._qs.setValue(key, value)
+        self._qs.setValue(self._key(key), value)
         self._qs.sync()
 
     def remove(self, key):
-        self._qs.remove(key)
+        self._qs.remove(self._key(key))
         self._qs.sync()
 
     def clear(self):
@@ -32,11 +43,11 @@ class Settings:
         self._qs.sync()
 
     def contains(self, key):
-        return self._qs.contains(key)
+        return self._qs.contains(self._key(key))
 
     @property
     def base_url(self):
-        return self.get("data/url", os.environ.get("STUDY_TIME_PLANNER_API_URL", "").rstrip("/"))
+        return API_URL or self.get("data/url", "", str).strip().rstrip("/")
 
     @base_url.setter
     def base_url(self, new_url: str):
@@ -101,7 +112,7 @@ class Settings:
 
     @property
     def semester_params(self):
-        fallback = {"tz": "", "start": date.today().replace(month=9, day=1)}
+        fallback = {"tz": "", "start": academic_year_start(date.today())}
         value = self.get("data/semester_params", fallback)
         if not self.get("auth/role") or not isinstance(value, dict):
             return fallback
@@ -113,6 +124,8 @@ class Settings:
                 result["start"] = date.fromisoformat(result["start"])
             except ValueError:
                 result["start"] = fallback["start"]
+        if not isinstance(result["start"], date):
+            result["start"] = fallback["start"]
         return result
 
     @semester_params.setter

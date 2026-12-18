@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo  # на Windows: pip install tzdata
 
 from app.core.constants import ATTENDANCE_DIR
@@ -25,6 +25,9 @@ async def mark(acc: Account, lesson_id: str) -> AttendanceRecord:
     now = datetime.now(ZoneInfo(meta.timezone))
     today = now.date()
 
+    if meta.semester_start and today < meta.semester_start:
+        raise ForbiddenError("Semester has not started")
+
     lesson = next((l for l in group.days.get(_DAYS[now.weekday()], [])
                    if l.id == lesson_id), None)
     if lesson is None:
@@ -32,7 +35,8 @@ async def mark(acc: Account, lesson_id: str) -> AttendanceRecord:
 
     if group.has_week_parity and lesson.week_parity != WeekParity.ALL \
             and meta.semester_start:
-        week = (today - meta.semester_start).days // 7
+        first_monday = meta.semester_start - timedelta(days=meta.semester_start.weekday())
+        week = (today - first_monday).days // 7
         current = WeekParity.ODD if week % 2 == 0 else WeekParity.EVEN
         if lesson.week_parity != current:
             raise NotFoundError("Lesson is not on this week")

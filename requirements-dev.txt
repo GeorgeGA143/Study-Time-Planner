@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest
+pytest-asyncio
+httpx
+time-machine
+setuptools
+pyinstaller>=6

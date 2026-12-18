@@ -279,9 +279,9 @@ class AppController(QObject):
             if s.id != ALWAYS_EDITABLE
         ]
         if self._active_role == AUTH_LEVEL.USER:
-            visible = [ALWAYS_EDITABLE, *cached_ids]
-            if len(self.main_window._visible_schedule_ids) <= 1 and cached_ids:
-                self.main_window.reload_data(visible)
+            assigned = (auth_manager.user or {}).get("schedule_id")
+            if assigned in cached_ids and len(self.main_window._visible_schedule_ids) <= 1:
+                self.main_window.reload_data([ALWAYS_EDITABLE, assigned])
         elif self._active_role == AUTH_LEVEL.ADMIN:
             if not self.main_window._visible_schedule_ids and cached_ids:
                 self.main_window.reload_data(cached_ids)

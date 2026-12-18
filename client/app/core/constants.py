@@ -1,5 +1,6 @@
 import os
 from enum import IntEnum
+from hashlib import sha256
 from pathlib import Path
 
 from platformdirs import user_data_path, user_desktop_path
@@ -24,7 +25,12 @@ DEFAULT_SCHEDULE_JSON_PATH: Path = (
 STYLES_PATH: Path = APP_DIR / "app" / "styles"
 ASSETS_PATH: Path = APP_DIR / "app" / "assets"
 DB_PATH: Path = APP_DIR / "app" / "database"
-DB_SAVE_PATH: Path = _writable_dir(DB_PATH, "database") / "data.db"
+# Принудительно заданный сервер не должен использовать кэш и сессию другого сервера.
+API_URL = os.getenv("STUDY_TIME_PLANNER_API_URL", "").strip().rstrip("/")
+SERVER_PROFILE = sha256(API_URL.encode()).hexdigest()[:16] if API_URL else ""
+DB_SAVE_PATH = _writable_dir(DB_PATH, "database") / (
+    f"data-{SERVER_PROFILE}.db" if SERVER_PROFILE else "data.db"
+)
 THEMES_PATH: Path = _writable_dir(ASSETS_PATH / "themes", "themes")
 BASE_THEME = STYLES_PATH / "base_theme.qss"
 
@@ -70,6 +76,3 @@ class AUTH_LEVEL(IntEnum):
     USER = 1
     ADMIN = 2
     OWNER = 3
-
-
-    

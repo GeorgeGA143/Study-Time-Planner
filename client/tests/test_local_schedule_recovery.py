@@ -248,6 +248,59 @@ class StartScriptTests(unittest.TestCase):
         with patch("builtins.input", side_effect=[""]):
             self.assertEqual(self.start._ask_client_action(), "cancel")
 
+    def test_both_waits_for_health_and_stops_server_on_client_exit(self):
+        with (
+            patch.object(self.start, "launch_server", return_value=0) as setup,
+            patch.object(self.start.subprocess, "Popen") as spawn,
+            patch.object(self.start, "_ready", side_effect=[False, False, True]),
+            patch.object(self.start.time, "sleep"),
+            patch.object(self.start, "launch_client", return_value=7) as client,
+        ):
+            server = spawn.return_value
+            server.poll.return_value = None
+            self.assertEqual(self.start.main(["both", "--port", "9876", "--host", "0.0.0.0"]), 7)
+            self.assertIn("--init-only", setup.call_args.args[0])
+            client.assert_called_once_with("http://127.0.0.1:9876")
+            server.wait.assert_called_once()
+
+    def test_both_does_not_open_client_after_server_failure(self):
+        with (
+            patch.object(self.start, "launch_server", return_value=0),
+            patch.object(self.start.subprocess, "Popen") as spawn,
+            patch.object(self.start, "_ready", return_value=False),
+            patch.object(self.start, "launch_client") as client,
+            patch("builtins.input", return_value="4"),
+        ):
+            server = spawn.return_value
+            server.poll.return_value = server.returncode = 3
+            self.assertEqual(self.start.main([]), 3)
+            client.assert_not_called()
+
+    def test_both_does_not_reuse_another_server(self):
+        with (
+            patch.object(self.start, "launch_server", return_value=0),
+            patch.object(self.start.subprocess, "Popen") as spawn,
+            patch.object(self.start, "_ready", return_value=True),
+            patch.object(self.start, "launch_client") as client,
+        ):
+            self.assertEqual(self.start.main(["both"]), 1)
+            spawn.assert_not_called()
+            client.assert_not_called()
+
+    def test_both_times_out_and_reaps_unresponsive_server(self):
+        with (
+            patch.object(self.start, "launch_server", return_value=0),
+            patch.object(self.start.subprocess, "Popen") as spawn,
+            patch.object(self.start, "_ready", return_value=False),
+            patch.object(self.start.time, "monotonic", side_effect=[0, 31]),
+        ):
+            server = spawn.return_value
+            server.poll.return_value = None
+            server.wait.side_effect = [self.start.subprocess.TimeoutExpired("test", 5), 0]
+            self.assertEqual(self.start.main(["both"]), 1)
+            server.kill.assert_called_once()
+            self.assertEqual(server.wait.call_count, 2)
+
     def test_main_dispatches_three_client_options(self) -> None:
         # 1: compile client, then skip server
         with (

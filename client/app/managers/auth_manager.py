@@ -1,5 +1,3 @@
-from collections.abc import Callable
-
 from app.core.constants import HTTP, MAIN_ROUTES
 from app.core.settings import settings
 from app.network.workers import NetworkWorker, worker_manager
@@ -95,6 +93,8 @@ class AuthManager(QObject):
                 "username": user.get("username", "Без имени"),
                 "role": user.get("role", "user"),
             }
+            if "schedule_id" in user:
+                self._user["schedule_id"] = user["schedule_id"]
             settings.username = self._user["username"]
             settings.remember_me = self._remember
             settings.role = self._user["role"]
@@ -200,6 +200,8 @@ class AuthManager(QObject):
             "username": user.get("username", settings.username or "Без имени"),
             "role": user.get("role", settings.role or "user"),
         }
+        if "schedule_id" in user:
+            self._user["schedule_id"] = user["schedule_id"]
         settings.username = self._user["username"]
         settings.role = self._user["role"]
         self.token_refreshed.emit()
@@ -213,21 +215,19 @@ class AuthManager(QObject):
         message, _ = parse_error(error)
         status = error.get("status_code") if isinstance(error, dict) else None
         if status in {400, 401, 403}:
-            self._clear_session()
-            self.session_expired.emit(message)
+            self.expire(message)
         else:
             self.request_failed.emit(message)
 
-    def expire(self, func: Callable = lambda response: None) -> Callable:
-        def result(response):
-            if isinstance(response, dict) and response.get("status_code") == 401:
-                message, _ = parse_error(response)
-                self._clear_session()
-                self.session_expired.emit(message)
-            else:
-                func(response)
+    def expire(self, message: str) -> None:
+        self._clear_session()
+        self.session_expired.emit(message)
 
-        return result
+    def _rename_error(self, error):
+        if isinstance(error, dict) and error.get("status_code") == 401:
+            self.expire(parse_error(error)[0])
+        else:
+            self.rename_result.emit(2)
 
     def request_rename(self, new_username: str):
         def rename_accepted(response):
@@ -245,7 +245,7 @@ class AuthManager(QObject):
                 worker_manager.run(
                     worker,
                     lambda _: self.rename_result.emit(0),
-                    lambda _: self.rename_result.emit(2)
+                    self._rename_error
                 )
             else:
                 self.rename_result.emit(1)
@@ -257,7 +257,7 @@ class AuthManager(QObject):
         )
         worker_manager.run(
             worker, rename_accepted,
-            lambda _: self.rename_result.emit(2)
+            self._rename_error
         )
 
     def rename_owner(self, new_username: str):
@@ -295,6 +295,9 @@ class AuthManager(QObject):
 
             def on_patch_error(error):
                 status = error.get("status_code") if isinstance(error, dict) else None
+                if status == 401:
+                    self.expire(parse_error(error)[0])
+                    return
                 if status == 409:
                     message = "Это имя пользователя уже занято"
                 elif status == 422:
@@ -338,6 +341,11 @@ class AuthManager(QObject):
         )
 
     # --- logout ---
+    def change_server(self, url: str) -> None:
+        if settings.base_url != url:
+            self._clear_session(clear_username=True)
+            settings.base_url = url
+
     def logout(self):
         refresh_token = settings.refresh_token
         if settings.access_token and refresh_token:
@@ -352,6 +360,7 @@ class AuthManager(QObject):
 
     def _clear_session(self, *, clear_username: bool = False):
         self._session_generation += 1
+        worker_manager.reset_session()
         self._busy = False
         self._user = None
         settings.remove("auth/access_token")

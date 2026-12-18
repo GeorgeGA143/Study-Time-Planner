@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from app.core.settings import settings
@@ -61,7 +61,7 @@ def can_mark_lesson_now(
     *,
     now: datetime | None = None,
 ) -> bool:
-    """A lesson can be marked from its start up to, but not including, its end."""
+    """A lesson can be marked from its start through its end."""
     instant = _get_current_time(now)
     
     # Проверка, что семестр уже начался

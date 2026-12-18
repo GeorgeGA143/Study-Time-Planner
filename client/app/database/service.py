@@ -138,6 +138,9 @@ class ScheduleService(QObject):
     def _on_mark_error(
         self, error: Any, lesson_id: str, group_id: str, day: str
     ) -> None:
+        if isinstance(error, dict) and error.get("status_code") == 409:
+            # Повторная отметка уже записана на сервере.
+            return
         lesson = self.lessons.get(lesson_id)
         if lesson is not None and lesson.marked:
             self.lessons.mark_visited(lesson_id, False)

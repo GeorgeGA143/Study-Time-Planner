@@ -39,7 +39,6 @@ class OwnerWindow(QMainWindow):
 
         self.schedules: dict[str, dict[str, Any]] = {}
         self.users: dict[str, User] = {}
-        self._rename_requests = {}
         self.schedule_selected: str | None = None
         self._user_changes: dict[str, dict[str, Any]] = {}
         self._new_users: set[str] = set()
@@ -143,6 +142,7 @@ class OwnerWindow(QMainWindow):
         self._render_schedules()
         self.users_panel.set_data((self.schedules, self.users))
         self._on_rename_update()
+        self._rename_request_timer.start()
 
     def _render_schedules(self) -> None:
         selected = self.schedule_selected
@@ -157,7 +157,10 @@ class OwnerWindow(QMainWindow):
             self.schedule_list.addItem(item)
             if schedule_id == selected:
                 self.schedule_list.setCurrentItem(item)
-        if self.schedule_list.currentItem() is None and self.schedule_list.count():
+                self._on_schedule_selected(item)
+        if not self.schedule_list.count():
+            self.schedule_control.select(None, None)
+        elif self.schedule_list.currentItem() is None:
             self.schedule_list.setCurrentRow(0)
             self._on_schedule_selected(self.schedule_list.currentItem())
 
@@ -373,30 +376,37 @@ class OwnerWindow(QMainWindow):
         self._finish_save()
 
     def _on_rename_update(self):
-        @auth_manager.expire
-        def _loaded(data):
-            self._rename_requests = data
-            self.users_panel.set_rename_request(data)
-
         worker = NetworkWorker(
-            f"{MAIN_ROUTES[0]}/rename/all",
-            HTTP.GET,
-            headers=self._auth_headers()
+            f"{MAIN_ROUTES[0]}/rename/all", HTTP.GET, headers=self._auth_headers()
         )
-        worker_manager.run(worker, _loaded)
+        worker_manager.run(worker, self.users_panel.set_rename_request, self._auth_error)
+
+    def _auth_error(self, error) -> bool:
+        if isinstance(error, dict) and error.get("status_code") == 401:
+            auth_manager.expire(parse_error(error)[0])
+            return True
+        return False
 
     def _on_rename_accept(self, user_id: str):
-        @auth_manager.expire
-        def _done(_resp):
-            del self._rename_requests[user_id]
-            self._on_refresh_clicked()
-
         worker = NetworkWorker(
-            f"{MAIN_ROUTES[0]}/rename/{user_id}",
-            HTTP.POST,
-            headers=self._auth_headers()
+            f"{MAIN_ROUTES[0]}/rename/{user_id}", HTTP.POST, headers=self._auth_headers()
         )
-        worker_manager.run(worker, _done)
+        worker_manager.run(worker, self._rename_accepted, self._rename_failed)
+
+    def _rename_accepted(self, response):
+        if not isinstance(response, dict) or not response.get("id") or not response.get("username"):
+            self._error("Сервер вернул некорректный ответ на заявку.")
+            return
+        # Полная перезагрузка затёрла бы ещё не сохранённые правки владельца.
+        user_id = response["id"]
+        self.users_panel.remove_rename_request(user_id)
+        if user_id in self.users and "username" not in self._user_changes.get(user_id, {}):
+            self.users[user_id].username = response["username"]
+            self.users_panel.set_data((self.schedules, self.users))
+
+    def _rename_failed(self, error):
+        if not self._auth_error(error):
+            self._error(f"Не удалось принять заявку: {parse_error(error)[0]}")
 
     @staticmethod
     def _user_payload(user: User, *, include_password: bool) -> dict[str, Any]:
@@ -492,13 +502,14 @@ class OwnerWindow(QMainWindow):
             return
         QMessageBox.information(self, "Сохранение", "Изменения сохранены на сервере.")
 
-    @auth_manager.expire
     def _save_failed(self, error: Any) -> None:
         self._saving = False
         self._close_after_save = False
         self._logout_after_save = False
         self._schedule_operations.clear()
         self._schedule_deletions.clear()
+        if self._auth_error(error):
+            return
         self.set_busy(False)
         self._render_schedules()
         self.users_panel.set_data((self.schedules, self.users))
@@ -510,6 +521,15 @@ class OwnerWindow(QMainWindow):
     def _on_refresh_clicked(self, _checked: bool = False) -> None:
         if self._saving:
             return
+        if self._has_pending_changes():
+            answer = QMessageBox.question(
+                self, "Несохранённые изменения",
+                "При обновлении несохранённые изменения будут потеряны. Продолжить?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
         self.refreshRequested.emit()
 
     def _has_pending_changes(self) -> bool:

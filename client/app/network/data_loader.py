@@ -27,6 +27,7 @@ from app.database.sync import (
 )
 from app.network.workers import NetworkWorker, worker_manager
 from app.utility.other import parse_error
+from app.utility.time import _get_current_time
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
 
@@ -224,7 +225,7 @@ class DataLoader(QObject):
                 semester_start = None
         settings.semester_params = {
             "tz": response.get("timezone", ""),
-            "start": semester_start or date.today().replace(month=9, day=1),
+            "start": semester_start,
         }
         self.loaded.emit(schedule_ids)
         if self._role == AUTH_LEVEL.USER:
@@ -238,16 +239,20 @@ class DataLoader(QObject):
         current_gen = self._generation if gen is None else gen
         try:
             if isinstance(response, dict):
-                response = response.get("schedules", [])
-            ids = [
-                str(meta.get("schedule_id", meta.get("id")))
-                for meta in response
-            ]
+                response = response.get("schedules")
+            if not isinstance(response, list):
+                raise TypeError("ожидался список")
+            ids = []
+            for meta in response:
+                schedule_id = meta.get("schedule_id", meta.get("id"))
+                if not schedule_id or schedule_id == ALWAYS_EDITABLE:
+                    raise TypeError("неверный идентификатор расписания")
+                ids.append(str(schedule_id))
         except (AttributeError, TypeError) as e:
             self.failed.emit(f"Некорректный список расписаний: {e}")
             return
 
-        ids = [i for i in dict.fromkeys(ids) if i != "None" and i != ALWAYS_EDITABLE]
+        ids = list(dict.fromkeys(ids))
         self._batch = {
             "gen": current_gen,
             "pending": len(ids),
@@ -371,15 +376,16 @@ class DataLoader(QObject):
             return
         self._token = token
         gen = self._generation
-        self._marks_loaded_date = date.today()
+        day = _get_current_time().date()
+        self._marks_loaded_date = day
         worker = NetworkWorker(
-            f"{self.MARKS_URL}/me?day={date.today()!s}",
+            f"{self.MARKS_URL}/me?day={day}",
             HTTP.GET,
             headers=self._auth_headers(),
         )
         worker_manager.run(
             worker,
-            lambda resp, g=gen: self._on_server_marks(resp, g),
+            lambda resp: self._on_server_marks(resp, gen, day),
             lambda err, g=gen: self._on_server_marks_error(err, g),
         )
 
@@ -388,14 +394,14 @@ class DataLoader(QObject):
             self._role == AUTH_LEVEL.USER
             and settings.access_token
             and self._user_schedule_ids
-            and self._marks_loaded_date != date.today()
+            and self._marks_loaded_date != _get_current_time().date()
         ):
             self._load_server_marks()
 
-    def _on_server_marks(self, response: Any, gen: int | None = None) -> None:
-        if gen is not None and gen != self._generation:
+    def _on_server_marks(self, response: Any, gen: int, requested_day: date) -> None:
+        if gen != self._generation or requested_day != self._marks_loaded_date:
             return
-        day = DAYS[date.today().weekday()][0]
+        day = DAYS[requested_day.weekday()][0]
         repository = LessonRepository(self._db)
         lessons = repository.list_for_day(day, schedule_ids=self._user_schedule_ids)
         try:
@@ -461,6 +467,12 @@ class DataLoader(QObject):
         message, _ = parse_error(error)
         if isinstance(error, dict) and error.get("status_code") == 401:
             self.authenticationFailed.emit(message)
+            return
+        if (self._role == AUTH_LEVEL.USER and isinstance(error, dict)
+                and error.get("status_code") == 404):
+            # У пользователя без назначенного расписания остаётся личная вкладка.
+            settings.remove("data/semester_params")
+            self.loaded.emit([])
             return
         self.failed.emit(message)
 
